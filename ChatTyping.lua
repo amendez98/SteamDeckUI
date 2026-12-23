@@ -2,7 +2,7 @@
 -- * Only its text shows: no border, background or buttons.
 -- * Its text uses the same font and size as the chat messages.
 -- * Channel, guild and party names are shortened there too ("[Gen]:").
--- * It opens at the top left of the screen, clear of the Steam keyboard (which
+-- * It opens in the top left corner of the screen, clear of the Steam keyboard (which
 --   covers the lower half), and disappears when you're done. The chat messages
 --   don't move. This works from the keyboard and from the controller's radial
 --   menu. The addon switches the game's Chat Style to IM Style for that: with
@@ -14,9 +14,11 @@
 
 local _, ns = ...
 
--- Where the box opens: just below the player frame's spot in the top left
--- corner. Measured from the screen, because the player frame can be moved.
-local LEFT, TOP, WIDTH = 4, -110, 400
+-- While typing, the text sits this far from the left and top edges of the
+-- screen, about the same as chat messages in the bottom left corner.
+local MARGIN = 5
+local WIDTH = 400
+local INDENT = 15 -- Blizzard starts the text this far inside the box
 
 -- Typing, or about to: the box has keyboard focus, or the controller has
 -- opened chat (the radial menu's Chat does this; you press A to type).
@@ -63,7 +65,7 @@ local function ShortenHeader(editBox)
     header:SetWidth(0) -- as wide as its text; Blizzard cuts long names off
     header:SetText("[" .. short .. "]: ")
     editBox.headerSuffix:Hide() -- the "..." after a cut-off name
-    editBox:SetTextInsets(15 + header:GetWidth(), 13, 0, 0) -- Blizzard's own margins
+    editBox:SetTextInsets(INDENT + header:GetWidth(), 13, 0, 0) -- Blizzard's own margins
 end
 
 -- Position --------------------------------------------------------------------
@@ -73,7 +75,9 @@ end
 local function PlaceBox(editBox, typing)
     editBox:ClearAllPoints()
     if typing then
-        editBox:SetPoint("TOPLEFT", UIParent, "TOPLEFT", LEFT, TOP)
+        -- The text is centered in the box, which is taller than it.
+        local _, textHeight = editBox:GetFont()
+        editBox:SetPoint("LEFT", UIParent, "TOPLEFT", MARGIN - INDENT, -(MARGIN + textHeight / 2))
         editBox:SetWidth(WIDTH)
     else
         editBox:SetPoint("BOTTOMLEFT", editBox.chatFrame, "BOTTOMLEFT")
@@ -84,7 +88,6 @@ end
 -- Runs whenever the box opens, closes, gains or loses focus.
 local function Update(editBox)
     local typing = IsTyping(editBox)
-    PlaceBox(editBox, typing)
     if typing then
         -- Every time, because the game can change the chat's text size without
         -- telling (it loads your saved size after login).
@@ -93,6 +96,7 @@ local function Update(editBox)
     else
         ns.Invisible(editBox)
     end
+    PlaceBox(editBox, typing)
 end
 
 -- Enter closes ----------------------------------------------------------------

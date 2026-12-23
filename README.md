@@ -20,7 +20,7 @@ A small addon for WoW Forever (Interface 16001) that cleans up the gamepad UI fo
 
 **Typing box** (`ChatTyping.lua`)
 - Shows only its text, in the same font and size as the chat.
-- Opens at the top left of the screen, just below the player frame's usual spot, so the Steam keyboard doesn't cover it. It shows only while you type, and the chat messages stay where they are. Works from the keyboard and from the controller's radial menu. For that it sets the game's Chat Style to IM Style.
+- Opens in the top left corner of the screen, as close to the edges as chat in the bottom left corner, so the Steam keyboard doesn't cover it. It shows only while you type, and the chat messages stay where they are. Works from the keyboard and from the controller's radial menu. For that it sets the game's Chat Style to IM Style.
 - Enter opens it, and Enter closes it again, sending what you typed first. In combat the game doesn't let an addon close it, so use Escape or B there.
 - The gamepad's yellow arrow is hidden while it points at the typing box.
 
