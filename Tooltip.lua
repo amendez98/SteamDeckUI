@@ -33,7 +33,7 @@ end
 -- Item tooltips on / off --------------------------------------------------------
 
 -- The key's name in the Keybindings menu; Bindings.xml adds the key itself.
-BINDING_NAME_STEAMDECKUI_TOGGLE_ITEM_TOOLTIPS = "Turn item tooltips on or off"
+BINDING_NAME_STEAMDECKUI_TOGGLE_ITEM_TOOLTIPS = "Item Tooltip Toggle"
 
 -- The game reuses the same few tooltips for everything, so this keeps track of
 -- which are showing an item right now. Those are made transparent rather than
@@ -43,6 +43,13 @@ local showsItem = {} -- tooltip -> true or false; only holds the ones below
 local function UpdateItemTooltip(tooltip)
     local hide = SteamDeckUIDB.hideItemTooltips and showsItem[tooltip]
     tooltip:SetAlpha(hide and 0 or 1)
+end
+
+-- Showing a tooltip can make it visible again, so this hides it again.
+local function StayHidden(tooltip)
+    if SteamDeckUIDB.hideItemTooltips and showsItem[tooltip] then
+        tooltip:SetAlpha(0)
+    end
 end
 
 -- Runs after Blizzard fills in a tooltip for an item.
@@ -60,12 +67,15 @@ local function OnCleared(tooltip)
     end
 end
 
--- The key runs this.
+-- The key runs this. The message shows at the top of the screen, like the game's
+-- own one for the key that turns enemy nameplates on and off.
 function SteamDeckUI_ToggleItemTooltips()
     SteamDeckUIDB.hideItemTooltips = not SteamDeckUIDB.hideItemTooltips
     for tooltip in pairs(showsItem) do
         UpdateItemTooltip(tooltip)
     end
+    local state = SteamDeckUIDB.hideItemTooltips and "Off" or "On"
+    UIErrorsFrame:AddMessage("Item Tooltips " .. state, YELLOW_FONT_COLOR:GetRGB())
 end
 
 ns.OnLogin("Item tooltip key", function()
@@ -74,6 +84,8 @@ ns.OnLogin("Item tooltip key", function()
     for _, tooltip in ipairs({ GameTooltip, ShoppingTooltip1, ShoppingTooltip2 }) do
         showsItem[tooltip] = false
         tooltip:HookScript("OnTooltipCleared", OnCleared)
+        tooltip:HookScript("OnUpdate", StayHidden)
+        hooksecurefunc(tooltip, "Show", StayHidden)
     end
     TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, OnItem)
 end)

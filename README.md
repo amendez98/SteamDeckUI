@@ -39,7 +39,7 @@ A small addon for WoW Forever (Interface 16001) that cleans up the gamepad UI fo
 - No health bar under a unit's name.
 - No "<Right click for Frame Settings>" line when hovering the player or target frame.
 - Players' names are in their class color.
-- A key turns item tooltips off and on (bags, gear, vendors, loot, items on the action bar, and the "Equipped" comparison next to them). Spell, player and NPC tooltips stay. Set the key in Options > Keybindings > Steam Deck UI (`Bindings.xml`). Your choice is remembered.
+- A key turns item tooltips off and on (bags, gear, vendors, loot, items on the action bar, and the "Equipped" comparison next to them). Spell, player and NPC tooltips stay. Set the key in Options > Keybindings > Steam Deck UI > Item Tooltip Toggle (`Bindings.xml`). A short message at the top of the screen says whether they're on or off. Your choice is remembered.
 
 **Bags** (`Bags.lua`)
 - The controller's combined bag shows only your items: no backpack button, bag slots or key ring button, and the window shrinks to fit.
