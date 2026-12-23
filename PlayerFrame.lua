@@ -127,7 +127,9 @@ ns.OnLogin("Player frame", function()
     end)
 
     local events = CreateFrame("Frame")
-    for _, event in ipairs({ "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "PLAYER_TARGET_CHANGED", "PLAYER_ENTERING_WORLD" }) do
+    for _, event in ipairs({
+        "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "PLAYER_TARGET_CHANGED", "PLAYER_ENTERING_WORLD",
+    }) do
         events:RegisterEvent(event)
     end
     for _, event in ipairs({

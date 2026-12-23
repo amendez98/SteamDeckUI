@@ -7,7 +7,7 @@
 -- their transparency (alpha) to 0, using hooksecurefunc to react after Blizzard
 -- acts. Hidden things keep working: controller buttons still do what they did.
 --
--- Each feature file adds a named setup function with ns.OnLogin; they all run
+-- Most feature files add a named setup function with ns.OnLogin; they all run
 -- once, when the player has logged in and Blizzard's UI exists.
 
 local _, ns = ...

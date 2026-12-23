@@ -1,11 +1,13 @@
 -- Steam Deck UI: info window.
--- A short summary of what the addon does, with a button to reload the UI. It
--- opens from the AddOns button by the minimap, which lists the addon because of
--- the AddonCompartmentFunc line in the .toc. The title there shows the version.
+-- A short summary of what the addon does, its version and a button to reload the
+-- UI. It opens from the AddOns button by the minimap, which lists the addon
+-- because of the AddonCompartmentFunc line in the .toc.
 --
 -- The window is made of Blizzard's own parts (frame, buttons, fonts). B, Escape
 -- or the X closes it. In combat the game doesn't let addons give the controller
 -- to a window, so it can't be opened then, and it closes when combat starts.
+
+local addonName = ...
 
 local INFO = {
     { "Action Bar", "Always full size, without the extra buttons and macro names." },
@@ -50,7 +52,7 @@ local function CreateWindow()
     close:SetPoint("TOPRIGHT", 1, 0)
     close:SetScript("OnClick", Close)
 
-    local height = 0
+    local height = 0 -- of everything so far, from the top of the window
     local last
     for _, section in ipairs(INFO) do
         local added
@@ -66,6 +68,11 @@ local function CreateWindow()
     reload:SetText("Reload UI")
     -- The game only allows this straight from a button press, so don't delay it.
     reload:SetScript("OnClick", function() ReloadUI() end)
+
+    -- In the corner, on the same row as the button.
+    local version = frame:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+    version:SetPoint("LEFT", frame, "BOTTOMLEFT", MARGIN, 16 + 11)
+    version:SetText("v" .. C_AddOns.GetAddOnMetadata(addonName, "Version"))
 
     frame:SetSize(WIDTH, height + 20 + 22 + 16)
 

@@ -50,13 +50,15 @@ A small addon for WoW Forever (Interface 16001) that cleans up the gamepad UI fo
 - Hidden unless the mouse is over it, you're in combat, have a target, are casting, or your health or power isn't at rest (mana, energy or focus below full, rage above empty). Works for every class and druid form. When the game keeps your health or power numbers secret from addons, the game itself works out the transparency.
 
 **Info window** (`InfoWindow.lua`)
-- The AddOns button by the minimap lists the addon with its version. Choosing it opens a small window with a summary of the addon and a Reload UI button, the same as typing `/reload`. B, Escape or the X closes it. It can't be opened in combat. For a new version, change the number in both `Title` and `Version`.
+- The AddOns button by the minimap lists the addon. Choosing it opens a small window with a summary of the addon, its version and a Reload UI button, the same as typing `/reload`. B, Escape or the X closes it. It can't be opened in combat. For a new version, change `Version` in `SteamDeckUI.toc`.
 
 `Core.lua` holds the shared helpers and starts everything at login.
 
 ## Install
 
-Copy the `SteamDeckUI` folder to `World of Warcraft/_forever_/Interface/AddOns/`, then restart the game (a `/reload` is enough when you only update files that were already there).
+On a Steam Deck with WoWDeck: Get Addons > Manual Install > From a link, and enter `amendez98/SteamDeckUI`. Updates then show up in WoWDeck.
+
+By hand: copy the `SteamDeckUI` folder to `World of Warcraft/_forever_/Interface/AddOns/`, then restart the game (a `/reload` is enough when you only update files that were already there).
 
 Set these yourself in Edit Mode (Esc > Edit Mode):
 - Gamepad action bar > Scaling: off. The addon keeps the bar big; with Scaling on, Blizzard's shrinking comes back. (Edit Mode settings are left to you: changing them from an addon can get it blocked.)
@@ -64,4 +66,4 @@ Set these yourself in Edit Mode (Esc > Edit Mode):
 
 ## Why it hides instead of changing things
 
-Blizzard's gamepad and chat code blocks addons that change its values or move its protected frames. So the addon mostly sets transparency to 0 and reacts after Blizzard acts, using `hooksecurefunc`. The few places that do move or resize things (the bag grid, the quest list, the typing box, the action bar size) only touch frames the game allows, and wait until after combat where needed. The part names it uses come from Blizzard's own Forever UI source.
+Blizzard's gamepad and chat code blocks addons that change its values or move its protected frames. So the addon mostly sets transparency to 0 and reacts after Blizzard acts, using `hooksecurefunc`. The few places that do move or resize things (the bag grid, the quest list, the quest options menu, the typing box, the action bar size) only touch frames the game allows, and wait until after combat where needed. The part names it uses come from Blizzard's own Forever UI source.
