@@ -16,6 +16,7 @@ A small addon for WoW Forever (Interface 16001) that cleans up the gamepad UI fo
 - No LB / RB tab hints and no controller button legend.
 - The window can be dragged past the screen edge in Edit Mode.
 - Short channel names: [Gen] for General, and initials for the rest, such as [T] for Trade and [LFG] for LookingForGroup. Guild is [G] in the guild color, party [P] and party leader [PL]. The typing box shows them the same way.
+- No "Changed Channel" lines when you move to another zone. Messages about joining or leaving a channel still show.
 - Each message fades out after 30 seconds. They all come back while chat is selected with the controller or the mouse is over it.
 
 **Typing box** (`ChatTyping.lua`)

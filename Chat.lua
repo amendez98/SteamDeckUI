@@ -9,6 +9,7 @@
 --   while the chat is selected with the controller or the mouse is over it.
 -- * Short channel names: "[1. General - Elwynn Forest]" shows as "[Gen]", Trade
 --   as "[T]", guild as "[G]", party as "[P]" and party leader as "[PL]".
+-- * No "Changed Channel: ..." lines when you move to another zone.
 
 local _, ns = ...
 
@@ -155,6 +156,17 @@ local function ShortenChannelNames(chatFrame)
     end
 end
 
+-- Zone changes ----------------------------------------------------------------
+
+-- The game asks this before showing a channel notice; true drops the message.
+-- "YOU_CHANGED" is the "Changed Channel" line; joining and leaving have others.
+-- The newcomer (mentor) channel shows no line, but Blizzard does some setup
+-- there that dropping the message would skip.
+local function HideChangedChannel(_, _, notice, _, _, _, _, _, _, channelIndex)
+    return notice == "YOU_CHANGED"
+        and C_ChatInfo.GetChannelRuleset(channelIndex) ~= Enum.ChatChannelRuleset.Mentor
+end
+
 -- Setup -----------------------------------------------------------------------
 
 ns.OnLogin("Chat", function()
@@ -164,6 +176,8 @@ ns.OnLogin("Chat", function()
     ns.KeepInvisible(dock.LeftTabHint)
     ns.KeepInvisible(dock.RightTabHint)
     WatchFooter(dock)
+
+    ChatFrameUtil.AddMessageEventFilter("CHAT_MSG_CHANNEL_NOTICE", HideChangedChannel)
 
     ns.ForEachChatFrame(function(i, chatFrame)
         SetupTab(chatFrame, _G["ChatFrame" .. i .. "Tab"])
