@@ -11,7 +11,7 @@ local addonName = ...
 
 local INFO = {
     { "Action Bar", "Always full size, without the extra buttons and macro names." },
-    { "Chat", "Text only. Messages fade after 30 seconds. Enter opens and closes it." },
+    { "Chat", "Text only. Messages fade after 30 seconds. Enter opens and closes the typing box at the top left." },
     { "Quests", "Lowest level first, without the section titles." },
     { "Tooltips", "Names in class colors. Set a key in Keybindings to turn item tooltips on or off." },
     { "Bags", "Only your items, without the bag buttons." },

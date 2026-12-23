@@ -2,11 +2,11 @@
 -- * Only its text shows: no border, background or buttons.
 -- * Its text uses the same font and size as the chat messages.
 -- * Channel, guild and party names are shortened there too ("[Gen]:").
--- * It opens inside the bottom of the chat window, lined up with the
---   messages, and pushes them up; when you're done it disappears and they
---   drop back down. This works from the keyboard and from the controller's
---   radial menu. The addon switches the game's Chat Style to IM Style for
---   that: with Classic, the controller can't open the box.
+-- * It opens at the top left of the screen, clear of the Steam keyboard (which
+--   covers the lower half), and disappears when you're done. The chat messages
+--   don't move. This works from the keyboard and from the controller's radial
+--   menu. The addon switches the game's Chat Style to IM Style for that: with
+--   Classic, the controller can't open the box.
 -- * Enter closes it again, after sending what you typed (if anything). In
 --   combat the game doesn't let addons do that, so there Escape or B closes it.
 -- * The gamepad's yellow arrow is hidden while it points at the typing box
@@ -14,8 +14,9 @@
 
 local _, ns = ...
 
-local lift = {}  -- chat window -> how far its messages are raised right now
-local shift = {} -- typing box -> how far left it's moved to line up its text
+-- Where the box opens: just below the player frame's spot in the top left
+-- corner. Measured from the screen, because the player frame can be moved.
+local LEFT, TOP, WIDTH = 4, -110, 400
 
 -- Typing, or about to: the box has keyboard focus, or the controller has
 -- opened chat (the radial menu's Chat does this; you press A to type).
@@ -67,60 +68,31 @@ end
 
 -- Position --------------------------------------------------------------------
 
--- Blizzard stacks chat lines upward from the bottom one, which it pins to the
--- bottom of the window. Raising that one line raises them all.
-local function PlaceMessages(chatFrame)
-    local bottomLine = chatFrame.visibleLines[1]
-    if bottomLine then
-        bottomLine:ClearAllPoints()
-        bottomLine:SetPoint("BOTTOMLEFT", chatFrame, "BOTTOMLEFT", 0, lift[chatFrame] or 0)
-    end
-end
-
--- The box sits along the bottom of the chat window, as wide as it.
-local function PlaceBox(editBox)
-    local chatFrame = editBox.chatFrame
+-- While not in use the box is only invisible and would still take clicks, so it
+-- waits inside the chat window instead of over the game world.
+local function PlaceBox(editBox, typing)
     editBox:ClearAllPoints()
-    editBox:SetPoint("BOTTOMLEFT", chatFrame, "BOTTOMLEFT", shift[editBox] or 0, 0)
-    editBox:SetPoint("RIGHT", chatFrame, "RIGHT")
-end
-
--- Blizzard indents "Say:" inside the box. Measure where it really starts
--- against where the messages start, and move the box by the difference.
-local function LineUpText(editBox)
-    local chatFrame = editBox.chatFrame
-    local bottomLine = chatFrame.visibleLines[1]
-    local textLeft = editBox.header:GetLeft()
-    local messagesLeft = bottomLine and bottomLine:GetLeft() or chatFrame:GetLeft()
-    if not (textLeft and messagesLeft) then return end
-
-    local gap = textLeft - messagesLeft
-    if math.abs(gap) > 0.5 then
-        shift[editBox] = (shift[editBox] or 0) - gap
-        PlaceBox(editBox)
+    if typing then
+        editBox:SetPoint("TOPLEFT", UIParent, "TOPLEFT", LEFT, TOP)
+        editBox:SetWidth(WIDTH)
+    else
+        editBox:SetPoint("BOTTOMLEFT", editBox.chatFrame, "BOTTOMLEFT")
+        editBox:SetPoint("RIGHT", editBox.chatFrame, "RIGHT")
     end
 end
 
 -- Runs whenever the box opens, closes, gains or loses focus.
 local function Update(editBox)
-    local chatFrame = editBox.chatFrame
-    if IsTyping(editBox) then
+    local typing = IsTyping(editBox)
+    PlaceBox(editBox, typing)
+    if typing then
         -- Every time, because the game can change the chat's text size without
         -- telling (it loads your saved size after login).
         MatchFont(editBox)
-        lift[chatFrame] = editBox:GetHeight()
         editBox:SetAlpha(1)
-        PlaceBox(editBox)
-        LineUpText(editBox)
-        -- Once more on the next frame, after Blizzard has placed "Say:".
-        C_Timer.After(0, function()
-            if IsTyping(editBox) then LineUpText(editBox) end
-        end)
     else
-        lift[chatFrame] = 0
         ns.Invisible(editBox)
     end
-    PlaceMessages(chatFrame)
 end
 
 -- Enter closes ----------------------------------------------------------------
@@ -194,15 +166,12 @@ ns.OnLogin("Chat typing box", function()
         -- The controller opening or leaving chat (Chat.lua tracks which).
         hooksecurefunc(chatFrame, "FocusGamepad", function(self) Update(self.editBox) end)
         hooksecurefunc(chatFrame, "UnfocusGamepad", function(self) Update(self.editBox) end)
-        -- Blizzard rebuilds the lines now and then (resize, font change).
-        hooksecurefunc(chatFrame, "RefreshLayout", PlaceMessages)
 
         hooksecurefunc(editBox, "UpdateHeader", ShortenHeader)
         ShortenHeader(editBox)
 
         hooksecurefunc(editBox, "SendMessage", CloseAfterEnter)
 
-        PlaceBox(editBox)
         Update(editBox)
     end)
 
