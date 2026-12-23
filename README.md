@@ -1,0 +1,63 @@
+# Steam Deck UI
+
+A small addon for WoW Forever (Interface 16001) that cleans up the gamepad UI for playing on a Steam Deck. Almost all of it only changes how things look, and hidden controller buttons still work.
+
+## What it does
+
+**Controller action bar** (`ActionBar.lua`)
+- Hides the LB / RB targeting buttons at the top left and top right.
+- Hides the round class buttons at the bottom left and bottom right, and the button combos under them. Hovering over where they were shows no tooltip.
+- No macro names on the buttons, on the mouse and keyboard bars too.
+- Keeps the bar at the big size of Blizzard's "Scaling" option all the time. Turn Scaling off in Edit Mode so it no longer shrinks when you open bags, chat or menus.
+
+**Chat window** (`Chat.lua`)
+- No background, border or scroll bar.
+- The Combat Log tab is gone (no tooltip, no clicks), and each other tab shows only while the mouse is over that tab.
+- No LB / RB tab hints and no controller button legend.
+- The window can be dragged past the screen edge in Edit Mode.
+- Short channel names: [Gen] for General, and initials for the rest, such as [T] for Trade and [LFG] for LookingForGroup. Guild is [G] in the guild color, party [P] and party leader [PL]. The typing box shows them the same way.
+- Each message fades out after 30 seconds. They all come back while chat is selected with the controller or the mouse is over it.
+
+**Typing box** (`ChatTyping.lua`)
+- Shows only its text, in the same font and size as the chat.
+- Opens inside the bottom of the chat, lined up with the messages, and pushes them up. When you're done it disappears and they drop back down. Works from the keyboard and from the controller's radial menu. For that it sets the game's Chat Style to IM Style.
+- Enter opens it, and Enter closes it again, sending what you typed first. In combat the game doesn't let an addon close it, so use Escape or B there.
+- The gamepad's yellow arrow is hidden while it points at the typing box.
+
+**Objective tracker** (`ObjectiveTracker.lua`)
+- Hides the "All Objectives" title and each section title ("Quests", ...), with their art and collapse buttons. The quests themselves stay.
+- The list slides right until its longest line is a small margin from the tracker's right edge. Quest item buttons keep the same margin.
+- In Edit Mode, the tracker's box starts at the first quest and leaves out the empty space above it.
+
+**Quest order** (`QuestOrder.lua`)
+- Lists tracked quests lowest level first, also after a `/reload` and when you pick up a new quest. It re-tracks the quests to get that order, only out of combat and only when the order is wrong.
+
+**Tooltips** (`Tooltip.lua`)
+- No health bar under a unit's name.
+- No "<Right click for Frame Settings>" line when hovering the player or target frame.
+- Players' names are in their class color.
+
+**Bags** (`Bags.lua`)
+- The controller's combined bag shows only your items: no backpack button, bag slots or key ring button, and the window shrinks to fit.
+- While you hold a bag on the cursor, the bag slots come back so you can drop it on one.
+- Opening the bag or pressing LB / RB puts the cursor on items, never on a hidden button.
+
+**Player frame** (`PlayerFrame.lua`)
+- Hidden unless the mouse is over it, you're in combat, have a target, are casting, or your health or power isn't at rest (mana, energy or focus below full, rage above empty). Works for every class and druid form. When the game keeps your health or power numbers secret from addons, the game itself works out the transparency.
+
+**AddOns menu** (`SteamDeckUI.toc`)
+- The AddOns button by the minimap lists the addon with its version. For a new version, change the number in both `Title` and `Version`.
+
+`Core.lua` holds the shared helpers and starts everything at login.
+
+## Install
+
+Copy the `SteamDeckUI` folder to `World of Warcraft/_forever_/Interface/AddOns/`, then restart the game (a `/reload` is enough when you only update files that were already there).
+
+Set these yourself in Edit Mode (Esc > Edit Mode):
+- Gamepad action bar > Scaling: off. The addon keeps the bar big; with Scaling on, Blizzard's shrinking comes back. (Edit Mode settings are left to you: changing them from an addon can get it blocked.)
+- Put the chat in the corner.
+
+## Why it hides instead of changing things
+
+Blizzard's gamepad and chat code blocks addons that change its values or move its protected frames. So the addon mostly sets transparency to 0 and reacts after Blizzard acts, using `hooksecurefunc`. The few places that do move or resize things (the bag grid, the quest list, the typing box, the action bar size) only touch frames the game allows, and wait until after combat where needed. The part names it uses come from Blizzard's own Forever UI source.

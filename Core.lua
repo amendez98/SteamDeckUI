@@ -1,0 +1,90 @@
+-- Steam Deck UI: shared helpers and startup.
+--
+-- How the addon works, and why:
+-- Blizzard's gamepad and chat code is sensitive to addons. Changing its values
+-- or moving its protected frames gets the addon blocked ("SteamDeckUI has been
+-- blocked from an action..."). So this addon mostly *hides* things by setting
+-- their transparency (alpha) to 0, using hooksecurefunc to react after Blizzard
+-- acts. Hidden things keep working: controller buttons still do what they did.
+--
+-- Each feature file adds a named setup function with ns.OnLogin; they all run
+-- once, when the player has logged in and Blizzard's UI exists.
+
+local _, ns = ...
+
+-- Sets something fully transparent if it isn't already.
+function ns.Invisible(region)
+    if region:GetAlpha() ~= 0 then
+        region:SetAlpha(0)
+    end
+end
+
+-- Makes something invisible and keeps it that way: whenever Blizzard sets its
+-- alpha again, it goes straight back to 0. Safe to call twice on the same thing.
+local kept = {}
+function ns.KeepInvisible(region)
+    if not region then return end
+    if not kept[region] then
+        kept[region] = true
+        hooksecurefunc(region, "SetAlpha", ns.Invisible)
+    end
+    ns.Invisible(region)
+end
+
+-- Every texture drawn directly on a frame (borders, backgrounds), but not its
+-- text and not its child frames.
+function ns.KeepTexturesInvisible(frame)
+    for _, region in ipairs({ frame:GetRegions() }) do
+        if region:GetObjectType() == "Texture" then
+            ns.KeepInvisible(region)
+        end
+    end
+end
+
+-- Calls fn(index, chatFrame) for each chat window (General, Combat Log, ...).
+function ns.ForEachChatFrame(fn)
+    for i = 1, NUM_CHAT_WINDOWS do
+        local chatFrame = _G["ChatFrame" .. i]
+        if chatFrame then
+            fn(i, chatFrame)
+        end
+    end
+end
+
+-- Calls onChange(over) whenever the mouse moves onto or off something. isOver
+-- says whether it's there now. Checked ten times a second, because the game's
+-- own enter / leave events also fire when moving between a frame's parts.
+function ns.WatchHover(isOver, onChange)
+    local was = false
+    C_Timer.NewTicker(0.1, function()
+        local over = isOver()
+        if over ~= was then
+            was = over
+            onChange(over)
+        end
+    end)
+end
+
+-- The .toc puts the addon in the menu of the minimap's AddOns button, where its
+-- title shows the version. The game wants a function to run when it's clicked;
+-- there's nothing to open, so it does nothing.
+function SteamDeckUI_OnMenuClick() end
+
+-- Startup.
+-- Each part runs on its own: if one fails (say a patch renamed something it
+-- uses), the others still run, and a line in chat names the part that failed.
+local setups = {}
+function ns.OnLogin(name, fn)
+    table.insert(setups, { name = name, fn = fn })
+end
+
+local loader = CreateFrame("Frame")
+loader:RegisterEvent("PLAYER_LOGIN")
+loader:SetScript("OnEvent", function()
+    for _, setup in ipairs(setups) do
+        local ok, err = pcall(setup.fn)
+        if not ok then
+            print(("|cff66ccffSteam Deck UI:|r %s didn't load: %s"):format(setup.name, tostring(err)))
+        end
+    end
+end)
