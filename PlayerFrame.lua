@@ -29,12 +29,7 @@ end
 local SHOW_BELOW_FULL, SHOW_ABOVE_EMPTY
 
 -- Power that sits at empty when you're resting (rage), rather than full.
-local RESTS_EMPTY = {}
-for _, name in ipairs({ "Rage", "RunicPower" }) do
-    if Enum.PowerType[name] then
-        RESTS_EMPTY[Enum.PowerType[name]] = true
-    end
-end
+local RESTS_EMPTY = { [Enum.PowerType.Rage] = true }
 
 -- Each check returns either "show" / "hide" when the game lets the addon
 -- know, or "secret" plus a transparency it can only pass along.

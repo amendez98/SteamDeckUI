@@ -34,9 +34,7 @@ local function MatchFont(editBox)
     local path, size, flags = editBox.chatFrame:GetFont()
     editBox:SetFont(path, size, flags or "")
     for _, key in ipairs(TEXT_PARTS) do
-        if editBox[key] then
-            editBox[key]:SetFont(path, size, flags or "")
-        end
+        editBox[key]:SetFont(path, size, flags or "")
     end
 end
 

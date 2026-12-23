@@ -118,7 +118,7 @@ ns.OnLogin("Objective tracker", function()
     ns.KeepInvisible(tracker.Header)
 
     -- Sections already there, and any the game adds later.
-    for _, module in ipairs(tracker.modules or {}) do
+    for _, module in ipairs(tracker.modules) do
         HideModuleHeader(tracker, module)
     end
     hooksecurefunc(tracker, "AddModule", HideModuleHeader)
