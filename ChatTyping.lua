@@ -2,11 +2,11 @@
 -- * Only its text shows: no border, background or buttons.
 -- * Its text uses the same font and size as the chat messages.
 -- * Channel, guild and party names are shortened there too ("[Gen]:").
--- * It opens in the top left corner of the screen, clear of the Steam keyboard (which
---   covers the lower half), and disappears when you're done. The chat messages
---   don't move. This works from the keyboard and from the controller's radial
---   menu. The addon switches the game's Chat Style to IM Style for that: with
---   Classic, the controller can't open the box.
+-- * It opens in the top left corner of the screen, clear of the Steam keyboard
+--   (which covers the lower half), and disappears when you're done. This works
+--   from the keyboard and from the controller's radial menu. The addon switches
+--   the game's Chat Style to IM Style for that: with Classic, the controller
+--   can't open the box.
 -- * Enter closes it again, after sending what you typed (if anything). In
 --   combat the game doesn't let addons do that, so there Escape or B closes it.
 -- * The gamepad's yellow arrow is hidden while it points at the typing box
@@ -17,8 +17,8 @@ local _, ns = ...
 -- While typing, the text sits this far from the left and top edges of the
 -- screen, about the same as chat messages in the bottom left corner.
 local MARGIN = 5
-local WIDTH = 400
 local INDENT = 15 -- Blizzard starts the text this far inside the box
+local WIDTH = 400 -- of the box
 
 -- Typing, or about to: the box has keyboard focus, or the controller has
 -- opened chat (the radial menu's Chat does this; you press A to type).
