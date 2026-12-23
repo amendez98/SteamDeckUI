@@ -1,0 +1,34 @@
+# Publishes a release when the version in SteamDeckUI.toc is new.
+# WoWDeck needs the zip's name to end in "-forever.zip".
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency: release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish the version if it has no release yet
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/^## Version: *//p' SteamDeckUI.toc | tr -d '\r')
+          [[ "$version" =~ ^[0-9]+(\.[0-9]+)+$ ]] || { echo "Bad version: '$version'"; exit 1; }
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "v$version is already released."
+            exit 0
+          fi
+          mkdir -p build/SteamDeckUI
+          cp ./*.lua SteamDeckUI.toc README.md build/SteamDeckUI/
+          zip="SteamDeckUI-$version-forever.zip"
+          (cd build && zip -r "$zip" SteamDeckUI)
+          gh release create "v$version" "build/$zip" --target "$GITHUB_SHA" \
+            --title "$version" --notes "$(git log -1 --format=%s)"
