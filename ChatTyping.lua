@@ -105,6 +105,9 @@ end
 local function Update(editBox)
     local chatFrame = editBox.chatFrame
     if IsTyping(editBox) then
+        -- Every time, because the game can change the chat's text size without
+        -- telling (it loads your saved size after login).
+        MatchFont(editBox)
         lift[chatFrame] = editBox:GetHeight()
         editBox:SetAlpha(1)
         PlaceBox(editBox)

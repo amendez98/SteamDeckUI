@@ -3,6 +3,7 @@
 -- * No "<Right click for Frame Settings>" line when hovering the player or
 --   target frame.
 -- * Players' names are in their class color.
+-- * A key (Options > Keybindings > Steam Deck UI) turns item tooltips off and on.
 
 local _, ns = ...
 
@@ -28,6 +29,56 @@ local function ColorPlayerName(tooltip, line)
         tooltip:GetLeftLine(line.lineIndex):SetTextColor(color:GetRGB())
     end
 end
+
+-- Item tooltips on / off --------------------------------------------------------
+
+-- The key's name in the Keybindings menu; Bindings.xml adds the key itself.
+BINDING_NAME_STEAMDECKUI_TOGGLE_ITEM_TOOLTIPS = "Turn item tooltips on or off"
+
+-- The game reuses the same few tooltips for everything, so this keeps track of
+-- which are showing an item right now. Those are made transparent rather than
+-- closed, because Blizzard shows an open tooltip again several times a second.
+local showsItem = {} -- tooltip -> true or false; only holds the ones below
+
+local function UpdateItemTooltip(tooltip)
+    local hide = SteamDeckUIDB.hideItemTooltips and showsItem[tooltip]
+    tooltip:SetAlpha(hide and 0 or 1)
+end
+
+-- Runs after Blizzard fills in a tooltip for an item.
+local function OnItem(tooltip)
+    if showsItem[tooltip] == nil then return end -- not one of ours
+    showsItem[tooltip] = true
+    UpdateItemTooltip(tooltip)
+end
+
+-- Runs when a tooltip is emptied, before it's used for something else.
+local function OnCleared(tooltip)
+    if showsItem[tooltip] then
+        showsItem[tooltip] = false
+        UpdateItemTooltip(tooltip)
+    end
+end
+
+-- The key runs this.
+function SteamDeckUI_ToggleItemTooltips()
+    SteamDeckUIDB.hideItemTooltips = not SteamDeckUIDB.hideItemTooltips
+    for tooltip in pairs(showsItem) do
+        UpdateItemTooltip(tooltip)
+    end
+end
+
+ns.OnLogin("Item tooltip key", function()
+    SteamDeckUIDB = SteamDeckUIDB or {} -- saved by the game between sessions
+    -- The normal tooltip, and the "Equipped" ones shown next to it.
+    for _, tooltip in ipairs({ GameTooltip, ShoppingTooltip1, ShoppingTooltip2 }) do
+        showsItem[tooltip] = false
+        tooltip:HookScript("OnTooltipCleared", OnCleared)
+    end
+    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, OnItem)
+end)
+
+-- Setup -----------------------------------------------------------------------
 
 ns.OnLogin("Tooltip", function()
     ns.KeepInvisible(GameTooltip.StatusBar) -- the health bar

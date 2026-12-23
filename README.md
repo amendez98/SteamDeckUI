@@ -32,10 +32,14 @@ A small addon for WoW Forever (Interface 16001) that cleans up the gamepad UI fo
 **Quest order** (`QuestOrder.lua`)
 - Lists tracked quests lowest level first, also after a `/reload` and when you pick up a new quest. It re-tracks the quests to get that order, only out of combat and only when the order is wrong.
 
+**Quest options menu** (`QuestMenu.lua`)
+- Fixes the menu you get by pressing Y on a quest in the Quest Log: its background was squeezed to a thin strip, so its text overlapped the quest list.
+
 **Tooltips** (`Tooltip.lua`)
 - No health bar under a unit's name.
 - No "<Right click for Frame Settings>" line when hovering the player or target frame.
 - Players' names are in their class color.
+- A key turns item tooltips off and on (bags, gear, vendors, loot, items on the action bar, and the "Equipped" comparison next to them). Spell, player and NPC tooltips stay. Set the key in Options > Keybindings > Steam Deck UI (`Bindings.xml`). Your choice is remembered.
 
 **Bags** (`Bags.lua`)
 - The controller's combined bag shows only your items: no backpack button, bag slots or key ring button, and the window shrinks to fit.
@@ -46,7 +50,7 @@ A small addon for WoW Forever (Interface 16001) that cleans up the gamepad UI fo
 - Hidden unless the mouse is over it, you're in combat, have a target, are casting, or your health or power isn't at rest (mana, energy or focus below full, rage above empty). Works for every class and druid form. When the game keeps your health or power numbers secret from addons, the game itself works out the transparency.
 
 **AddOns menu** (`SteamDeckUI.toc`)
-- The AddOns button by the minimap lists the addon with its version. For a new version, change the number in both `Title` and `Version`.
+- The AddOns button by the minimap lists the addon with its version. Choosing it reloads the UI, the same as typing `/reload`. For a new version, change the number in both `Title` and `Version`.
 
 `Core.lua` holds the shared helpers and starts everything at login.
 

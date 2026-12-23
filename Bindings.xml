@@ -1,0 +1,6 @@
+<Bindings>
+	<!-- The game loads this file by itself; it must not be listed in the .toc. -->
+	<Binding name="STEAMDECKUI_TOGGLE_ITEM_TOOLTIPS" category="Steam Deck UI">
+		SteamDeckUI_ToggleItemTooltips()
+	</Binding>
+</Bindings>

@@ -66,9 +66,11 @@ function ns.WatchHover(isOver, onChange)
 end
 
 -- The .toc puts the addon in the menu of the minimap's AddOns button, where its
--- title shows the version. The game wants a function to run when it's clicked;
--- there's nothing to open, so it does nothing.
-function SteamDeckUI_OnMenuClick() end
+-- title shows the version. Choosing it reloads the UI, the same as typing /reload.
+-- (The game only allows that straight from a button press, so don't delay it.)
+function SteamDeckUI_OnMenuClick()
+    ReloadUI()
+end
 
 -- Startup.
 -- Each part runs on its own: if one fails (say a patch renamed something it
