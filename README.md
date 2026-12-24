@@ -56,7 +56,7 @@ A small addon for WoW Forever (Interface 16001) that cleans up the gamepad UI fo
 - In a group, an enemy that's fighting but isn't on you has a purple health bar. That includes enemies on a party member that you haven't hit yet. It goes back to its normal color once it's on you.
 
 **Info window** (`InfoWindow.lua`)
-- The AddOns button by the minimap lists the addon, with its logo (`icon.tga`), and so does the AddOns list. Choosing it opens a small window with a summary of the addon, its version and a Reload UI button, the same as typing `/reload`. B, Escape or the X closes it. It can't be opened in combat. For a new version, change `Version` in `SteamDeckUI.toc`.
+- The AddOns button by the minimap lists the addon, with its logo (`icon.tga`), and so does the AddOns list. Choosing it opens a small window with the logo (`logo.tga`), a summary of the addon, its version and a Reload UI button, the same as typing `/reload`. B, Escape or the X closes it. It can't be opened in combat. For a new version, change `Version` in `SteamDeckUI.toc`.
 
 `Core.lua` holds the shared helpers and starts everything at login.
 

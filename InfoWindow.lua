@@ -1,7 +1,7 @@
 -- Steam Deck UI: info window.
--- A short summary of what the addon does, its version and a button to reload the
--- UI. It opens from the AddOns button by the minimap, which lists the addon
--- because of the AddonCompartmentFunc line in the .toc.
+-- The logo, a short summary of what the addon does, its version and a button to
+-- reload the UI. It opens from the AddOns button by the minimap, which lists the
+-- addon because of the AddonCompartmentFunc line in the .toc.
 --
 -- The window is made of Blizzard's own parts (frame, buttons, fonts). B, Escape
 -- or the X closes it. In combat the game doesn't let addons give the controller
@@ -53,11 +53,16 @@ local function CreateWindow()
     close:SetPoint("TOPRIGHT", 1, 0)
     close:SetScript("OnClick", Close)
 
+    local logo = frame:CreateTexture(nil, "ARTWORK")
+    logo:SetTexture("Interface\\AddOns\\SteamDeckUI\\logo")
+    logo:SetSize(128, 64)
+    logo:SetPoint("TOP", 0, -26)
+
     local height = 0 -- of everything so far, from the top of the window
-    local last
+    local last -- the first line goes under the logo
     for _, section in ipairs(INFO) do
         local added
-        last, added = AddText(frame, "GameFontNormal", section[1], last, last and 14 or 40)
+        last, added = AddText(frame, "GameFontNormal", section[1], last, last and 14 or 96)
         height = height + added
         last, added = AddText(frame, "GameFontHighlight", section[2], last, 3)
         height = height + added
