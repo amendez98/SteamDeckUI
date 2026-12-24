@@ -70,4 +70,4 @@ Set these yourself in Edit Mode (Esc > Edit Mode):
 
 ## Why it hides instead of changing things
 
-Blizzard's gamepad and chat code blocks addons that change its values or move its protected frames. So the addon mostly sets transparency to 0 and reacts after Blizzard acts, using `hooksecurefunc`. The few places that do move or resize things (the bag grid, the quest list, the quest options menu, the typing box, the action bar size) only touch frames the game allows, and wait until after combat where needed. The part names it uses come from Blizzard's own Forever UI source.
+Blizzard's gamepad and chat code blocks addons that change its values or move its protected frames. So the addon mostly sets transparency to 0 and reacts after Blizzard acts, using `hooksecurefunc`. The few places that do move or resize things (the bag grid, the quest list, the quest options menu, the typing box, the action bar size) only touch frames the game allows, and leave them alone during combat where needed. The part names it uses come from Blizzard's own Forever UI source.
