@@ -27,7 +27,7 @@ jobs:
             exit 0
           fi
           mkdir -p build/SteamDeckUI
-          cp ./*.lua Bindings.xml SteamDeckUI.toc README.md build/SteamDeckUI/
+          cp ./*.lua icon.tga Bindings.xml SteamDeckUI.toc README.md build/SteamDeckUI/
           zip="SteamDeckUI-$version-forever.zip"
           (cd build && zip -r "$zip" SteamDeckUI)
           gh release create "v$version" "build/$zip" --target "$GITHUB_SHA" \

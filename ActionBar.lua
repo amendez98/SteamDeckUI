@@ -23,24 +23,15 @@ local HIDDEN_PARTS = {
 local BIG_SCALE = 266 / 208
 
 local applying = false
-local afterCombat = CreateFrame("Frame")
 
--- The bar can't be resized during combat, so a change waits until after.
+-- The game can refuse to resize the bar during combat, so leave it alone then.
 local function ApplyScale(bar)
     if applying then return end
-    if InCombatLockdown() and bar:IsProtected() then
-        afterCombat:RegisterEvent("PLAYER_REGEN_ENABLED")
-        return
-    end
+    if InCombatLockdown() and bar:IsProtected() then return end
     applying = true
     bar:SetScale(bar.shouldExpand and 1 or BIG_SCALE) -- Scaling on: Blizzard's own
     applying = false
 end
-
-afterCombat:SetScript("OnEvent", function(self)
-    self:UnregisterAllEvents()
-    ApplyScale(GamepadMainActionBarFrame)
-end)
 
 -- Runs after a hidden button puts up its tooltip, and takes it down again.
 local function HideTooltip(button)

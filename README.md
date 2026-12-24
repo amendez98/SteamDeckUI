@@ -21,7 +21,7 @@ A small addon for WoW Forever (Interface 16001) that cleans up the gamepad UI fo
 - No "Changed Channel" lines when you move to another zone. Messages about joining or leaving a channel still show.
 - Each message fades out after 30 seconds. They all come back while chat is selected with the controller or the mouse is over it.
 
-**Typing box** (`ChatTyping.lua`)
+**Typing box** (also `Chat.lua`)
 - Shows only its text, in the same font and size as the chat.
 - Opens in the top left corner of the screen, as close to the edges as chat in the bottom left corner, so the Steam keyboard doesn't cover it. It shows only while you type, and the chat messages stay where they are. Works from the keyboard and from the controller's radial menu. For that it sets the game's Chat Style to IM Style.
 - Enter opens it, and Enter closes it again, sending what you typed first. In combat the game doesn't let an addon close it, so use Escape or B there.
@@ -32,7 +32,7 @@ A small addon for WoW Forever (Interface 16001) that cleans up the gamepad UI fo
 - The list slides right until its longest line is a small margin from the tracker's right edge. Quest item buttons keep the same margin.
 - In Edit Mode, the tracker's box starts at the first quest and leaves out the empty space above it.
 
-**Quest order** (`QuestOrder.lua`)
+**Quest order** (also `ObjectiveTracker.lua`)
 - Lists tracked quests lowest level first, also after a `/reload` and when you pick up a new quest. It re-tracks the quests to get that order, only out of combat and only when the order is wrong.
 
 **Quest options menu** (`QuestMenu.lua`)
@@ -56,7 +56,7 @@ A small addon for WoW Forever (Interface 16001) that cleans up the gamepad UI fo
 - In a group, an enemy that's fighting but isn't on you has a purple health bar. That includes enemies on a party member that you haven't hit yet. It goes back to its normal color once it's on you.
 
 **Info window** (`InfoWindow.lua`)
-- The AddOns button by the minimap lists the addon. Choosing it opens a small window with a summary of the addon, its version and a Reload UI button, the same as typing `/reload`. B, Escape or the X closes it. It can't be opened in combat. For a new version, change `Version` in `SteamDeckUI.toc`.
+- The AddOns button by the minimap lists the addon, with its logo (`icon.tga`), and so does the AddOns list. Choosing it opens a small window with a summary of the addon, its version and a Reload UI button, the same as typing `/reload`. B, Escape or the X closes it. It can't be opened in combat. For a new version, change `Version` in `SteamDeckUI.toc`.
 
 `Core.lua` holds the shared helpers and starts everything at login.
 
@@ -72,4 +72,4 @@ Set these yourself in Edit Mode (Esc > Edit Mode):
 
 ## Why it hides instead of changing things
 
-Blizzard's gamepad and chat code blocks addons that change its values or move its protected frames. So the addon mostly sets transparency to 0 and reacts after Blizzard acts, using `hooksecurefunc`. The few places that do move or resize things (the bag grid, the quest list, the quest options menu, the typing box, the action bar size) only touch frames the game allows, and wait until after combat where needed. The part names it uses come from Blizzard's own Forever UI source.
+Blizzard's gamepad and chat code blocks addons that change its values or move its protected frames. So the addon mostly sets transparency to 0 and reacts after Blizzard acts, using `hooksecurefunc`. The few places that do move or resize things (the bag grid, the quest list, the quest options menu, the typing box, the action bar size) only touch frames the game allows, and leave them alone during combat where needed. The part names it uses come from Blizzard's own Forever UI source.
