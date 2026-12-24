@@ -35,55 +35,44 @@ end
 -- The key's name in the Keybindings menu; Bindings.xml adds the key itself.
 BINDING_NAME_STEAMDECKUI_TOGGLE_ITEM_TOOLTIPS = "Item Tooltip Toggle"
 
--- The game reuses the same few tooltips for everything, so this keeps track of
--- which are showing an item right now. Those are made transparent rather than
--- closed, because Blizzard shows an open tooltip again several times a second.
-local showsItem = {} -- tooltip -> true or false; only holds the ones set up below
+-- The game reuses one tooltip for almost everything, so this keeps track of
+-- whether it's showing an item right now.
+local showsItem = false
 
--- Runs whenever a tooltip is shown, and on each frame while it's up, because the
--- game can make it visible again by itself.
-local function HideItem(tooltip)
-    if SteamDeckUIDB.hideItemTooltips and showsItem[tooltip] then
-        tooltip:SetAlpha(0)
+-- Runs right after the tooltip is shown and closes it again before it's drawn.
+-- That also skips the "Equipped" ones next to it, which the game adds later.
+-- (Making it transparent isn't enough: it flickers each time the game updates it.)
+local function HideItem()
+    if SteamDeckUIDB.hideItemTooltips and showsItem then
+        GameTooltip:Hide()
     end
 end
 
 -- Runs after Blizzard fills in a tooltip for an item, just before it's shown.
 local function OnItem(tooltip)
-    if showsItem[tooltip] ~= nil then
-        showsItem[tooltip] = true
+    if tooltip == GameTooltip then
+        showsItem = true
     end
 end
 
--- Runs when a tooltip is emptied, before it's used for something else.
-local function OnCleared(tooltip)
-    if showsItem[tooltip] then
-        showsItem[tooltip] = false
-        tooltip:SetAlpha(1)
-    end
+-- Runs when the tooltip is emptied, before it's used for something else.
+local function OnCleared()
+    showsItem = false
 end
 
 -- The key runs this. The message shows at the top of the screen, like the game's
 -- own one for the key that turns enemy nameplates on and off.
 function SteamDeckUI_ToggleItemTooltips()
     SteamDeckUIDB.hideItemTooltips = not SteamDeckUIDB.hideItemTooltips
-    for tooltip in pairs(showsItem) do
-        tooltip:SetAlpha(1)
-        HideItem(tooltip)
-    end
+    HideItem() -- the one that's open now, if any
     local state = SteamDeckUIDB.hideItemTooltips and "Off" or "On"
     UIErrorsFrame:AddMessage("Item Tooltips " .. state, YELLOW_FONT_COLOR:GetRGB())
 end
 
 ns.OnLogin("Item tooltip key", function()
     SteamDeckUIDB = SteamDeckUIDB or {} -- saved by the game between sessions
-    -- The normal tooltip, and the "Equipped" ones shown next to it.
-    for _, tooltip in ipairs({ GameTooltip, ShoppingTooltip1, ShoppingTooltip2 }) do
-        showsItem[tooltip] = false
-        tooltip:HookScript("OnTooltipCleared", OnCleared)
-        tooltip:HookScript("OnUpdate", HideItem)
-        hooksecurefunc(tooltip, "Show", HideItem)
-    end
+    GameTooltip:HookScript("OnTooltipCleared", OnCleared)
+    hooksecurefunc(GameTooltip, "Show", HideItem)
     TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, OnItem)
 end)
 
