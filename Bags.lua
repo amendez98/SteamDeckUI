@@ -6,6 +6,7 @@
 --   drop it on a bag slot. They hide again once you let go.
 -- * The cursor never lands on a hidden bag button: opening the bag or
 --   pressing LB / RB puts it on the first item of that bag instead.
+-- * A Clean Up Bags icon next to the search box, like the bank's.
 
 local _, ns = ...
 
@@ -15,6 +16,7 @@ local ROW_GAP = 5 -- Blizzard's space between rows of items
 
 local holdingBag = false
 local seenButtons = {} -- bag button -> true, for each one we've seen
+local cleanUpButton
 
 local function UsingControllerBag()
     return InputUtil.IsGamepadUIEnabled() and GamepadBagBar ~= nil
@@ -82,6 +84,16 @@ local function BlizzardOrder(a, b)
     return a:GetID() > b:GetID()
 end
 
+-- Right above the top right item, level with the search box. The controller moves
+-- through the bag by columns, and a button counts as part of a column only if it
+-- lines up with it exactly. So it's as wide as an item and anchored to one.
+local function PlaceCleanUpButton(shown, columns)
+    local topRight = shown[#shown - (#shown - 1) % columns]
+    cleanUpButton:SetWidth(topRight:GetWidth())
+    cleanUpButton:ClearAllPoints()
+    cleanUpButton:SetPoint("BOTTOMLEFT", topRight, "TOPLEFT", 0, 4)
+end
+
 -- Runs after Blizzard sizes or lays out the bag: lays it out again without
 -- the bag buttons (or with them, while holding a bag) and fits the height.
 local function Relayout(frame)
@@ -111,6 +123,7 @@ local function Relayout(frame)
 
     table.sort(shown, BlizzardOrder)
     AnchorUtil.GridLayout(shown, frame:GetInitialItemAnchor(), frame:GetAnchorLayout())
+    PlaceCleanUpButton(shown, frame:GetColumns())
 
     local itemHeight = C_XMLUtil.GetTemplateInfo(frame.itemButtonPool:GetTemplate()).height
     local rows = math.ceil(#shown / frame:GetColumns())
@@ -170,10 +183,59 @@ local function SkipHiddenButtons(nav)
     end
 end
 
+-- Clean Up Bags ---------------------------------------------------------------
+
+-- The same icon, sound and tooltip as Blizzard's own button, which it hides while
+-- you use a controller. Ours is separate because Blizzard hides that one again on
+-- every bag update, which would throw the cursor off it.
+local function CreateCleanUpButton(frame)
+    local button = CreateFrame("Button", "SteamDeckUICleanUpBags", frame)
+    button:SetHeight(26)
+
+    local function Icon(atlas)
+        local icon = button:CreateTexture(nil, "ARTWORK")
+        icon:SetAtlas(atlas)
+        icon:SetSize(28, 26)
+        icon:SetPoint("CENTER")
+        return icon
+    end
+    button:SetNormalTexture(Icon("bags-button-autosort-up"))
+    button:SetPushedTexture(Icon("bags-button-autosort-down"))
+
+    button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+    local highlight = button:GetHighlightTexture()
+    highlight:ClearAllPoints()
+    highlight:SetPoint("CENTER")
+    highlight:SetSize(24, 23)
+
+    button:SetScript("OnClick", function()
+        PlaySound(SOUNDKIT.UI_BAG_SORTING_01)
+        C_Container.SortBags()
+    end)
+    button:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip_SetTitle(GameTooltip, BAG_CLEANUP_BAGS, HIGHLIGHT_FONT_COLOR)
+        GameTooltip_AddNormalLine(GameTooltip, BAG_CLEANUP_BAGS_DESCRIPTION)
+        GameTooltip:Show()
+    end)
+    button:SetScript("OnLeave", GameTooltip_Hide)
+    return button
+end
+
+-- Runs each time Blizzard places the search box: makes room for the icon.
+local function MakeRoom(frame, searchBox)
+    cleanUpButton:SetShown(UsingControllerBag())
+    if UsingControllerBag() then
+        searchBox:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -50, -37)
+    end
+end
+
 -- Setup -----------------------------------------------------------------------
 
 ns.OnLogin("Bags", function()
     local frame = ContainerFrameCombinedBags
+    cleanUpButton = CreateCleanUpButton(frame)
+    hooksecurefunc(frame, "SetSearchBoxPoint", MakeRoom)
     hooksecurefunc(frame, "UpdateFrameSize", Relayout)
     hooksecurefunc(frame, "UpdateItemLayout", Relayout)
 
@@ -191,5 +253,9 @@ ns.OnLogin("Bags", function()
 
     if SmartNavigation then
         hooksecurefunc(SmartNavigation, "SelectButton", SkipHiddenButtons)
+        -- In the bag, Blizzard's A only works on items and bags.
+        ns.BorrowKey(frame, GAMEPAD_FACE_BOTTOM, cleanUpButton, function()
+            return SmartNavigation:GetCurrentButton() == cleanUpButton and ns.HasController(frame)
+        end)
     end
 end)

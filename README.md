@@ -48,6 +48,7 @@ A small addon for WoW Forever (Interface 16001) that cleans up the gamepad UI fo
 - The controller's combined bag shows only your items: no backpack button, bag slots or key ring button, and the window shrinks to fit.
 - While you hold a bag on the cursor, the bag slots come back so you can drop it on one.
 - Opening the bag or pressing LB / RB puts the cursor on items, never on a hidden button.
+- A Clean Up Bags icon next to the search box, the same as the bank's. Tap it, or press up from the top right item and then A. In combat only tapping works.
 
 **Bank** (`Bank.lua`)
 - While the bank is open, X moves the selected item from your bags to the bank, or back. Blizzard's X skips most items, such as crafting materials, and does nothing in the bank. In combat, X does what Blizzard set it to. The button hints under the bag don't change.

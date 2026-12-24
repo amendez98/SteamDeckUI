@@ -65,6 +65,46 @@ function ns.WatchHover(isOver, onChange)
     end)
 end
 
+-- True while the controller is on this window itself, not on a menu, a popup or
+-- the search box.
+function ns.HasController(frame)
+    local controls = GamepadMode.FrameControlsManager
+    return controls.isUIFocused and controls.focusedFrame == frame
+end
+
+-- While the window is open and isNeeded() is true, a controller key clicks our
+-- button. At any other time, and in combat, the key does what Blizzard set it to.
+-- Blizzard's own list of key actions isn't touched, because changing it could get
+-- using items blocked.
+function ns.BorrowKey(window, key, button, isNeeded)
+    local ourAction = "CLICK " .. button:GetName() .. ":LeftButton"
+    -- Part of the window, so it only runs while the window is open.
+    local watcher = CreateFrame("Frame", nil, window)
+    local borrowed = false
+
+    local function GiveBack()
+        if borrowed and not InCombatLockdown() then
+            ClearOverrideBindings(watcher)
+            borrowed = false
+        end
+    end
+
+    -- Blizzard sets its keys again each time you select another item, and the last
+    -- one to set a key wins. So this looks every frame if the key is still ours.
+    watcher:SetScript("OnUpdate", function()
+        if InCombatLockdown() then return end
+        if not isNeeded() then
+            GiveBack()
+        elseif GetBindingAction(key, true) ~= ourAction then
+            SetOverrideBindingClick(watcher, true, key, button:GetName(), "LeftButton")
+            borrowed = true
+        end
+    end)
+    watcher:SetScript("OnHide", GiveBack)
+    watcher:RegisterEvent("PLAYER_REGEN_DISABLED") -- just before combat locks the keys
+    watcher:SetScript("OnEvent", GiveBack)
+end
+
 -- Startup.
 -- Each part runs on its own: if one fails (say a patch renamed something it
 -- uses), the others still run, and a line in chat names the part that failed.

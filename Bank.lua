@@ -3,16 +3,10 @@
 -- Blizzard's X only works on items you can use, equip, open or read, and does
 -- nothing on the items in the bank.
 --
--- X is only borrowed: while the bank is open and the controller is on the bag or
--- the bank, X presses a button of ours. At any other time, and in combat, it does
--- what Blizzard set it to. Blizzard's own list of X actions isn't touched, because
--- changing it could get using items blocked.
+-- X is only borrowed (ns.BorrowKey in Core.lua): while the bank is open and the
+-- controller is on the bag or the bank, X presses a button of ours.
 
 local _, ns = ...
-
-local KEY = GAMEPAD_FACE_LEFT -- X
-local BUTTON = "SteamDeckUIMoveItem"
-local OUR_ACTION = "CLICK " .. BUTTON .. ":LeftButton"
 
 -- Both do the same as Blizzard's right click on the item.
 local function MoveToBags(item)
@@ -43,41 +37,12 @@ local function MoveSelected()
     end
 end
 
--- Not while a menu, a popup or the search box has the controller.
-local function OnBagOrBank()
-    local controls = GamepadMode.FrameControlsManager
-    local focused = controls.isUIFocused and controls.focusedFrame
-    return focused == BankFrame or focused == ContainerFrameCombinedBags
-end
-
 ns.OnLogin("Bank", function()
-    local button = CreateFrame("Button", BUTTON, UIParent)
+    local button = CreateFrame("Button", "SteamDeckUIMoveItem", UIParent)
     button:RegisterForClicks("AnyDown")
     button:SetScript("OnClick", MoveSelected)
 
-    -- Part of the bank window, so it only runs while the bank is open.
-    local watcher = CreateFrame("Frame", nil, BankFrame)
-    local borrowed = false
-
-    local function GiveBack()
-        if borrowed and not InCombatLockdown() then
-            ClearOverrideBindings(watcher)
-            borrowed = false
-        end
-    end
-
-    -- Blizzard sets X again each time you select another item, and the last one to
-    -- set it wins. So this looks every frame if X is still ours.
-    watcher:SetScript("OnUpdate", function()
-        if InCombatLockdown() then return end
-        if not OnBagOrBank() then
-            GiveBack()
-        elseif GetBindingAction(KEY, true) ~= OUR_ACTION then
-            SetOverrideBindingClick(watcher, true, KEY, BUTTON, "LeftButton")
-            borrowed = true
-        end
+    ns.BorrowKey(BankFrame, GAMEPAD_FACE_LEFT, button, function() -- X
+        return ns.HasController(BankFrame) or ns.HasController(ContainerFrameCombinedBags)
     end)
-    watcher:SetScript("OnHide", GiveBack)
-    watcher:RegisterEvent("PLAYER_REGEN_DISABLED") -- just before combat locks the keys
-    watcher:SetScript("OnEvent", GiveBack)
 end)
