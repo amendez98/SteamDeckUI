@@ -1,3 +1,5 @@
+<p align="center"><img src="logo.png" alt="Pixel art Steam Deck" width="480"></p>
+
 # Steam Deck UI
 
 A small addon for WoW Forever (Interface 16001) that cleans up the gamepad UI for playing on a Steam Deck. Almost all of it only changes how things look, and hidden controller buttons still work.
