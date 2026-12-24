@@ -15,6 +15,7 @@ local INFO = {
     { "Quests", "Lowest level first, without the section titles." },
     { "Tooltips", "Names in class colors. Set a key in Keybindings to turn item tooltips on or off." },
     { "Bags", "Only your items, without the bag buttons." },
+    { "Bank", "X moves any item between your bags and the bank." },
     { "Player Frame", "Hidden until you need it." },
     { "Nameplates", "In a group, enemies that aren't on you are purple." },
 }

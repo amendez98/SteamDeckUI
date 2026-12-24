@@ -2,7 +2,7 @@
 
 # Steam Deck UI
 
-A small addon for WoW Forever (Interface 16001) that cleans up the gamepad UI for playing on a Steam Deck. Almost all of it only changes how things look, and hidden controller buttons still work.
+A small addon for WoW Forever (Interface 16001) that cleans up the gamepad UI for playing on a Steam Deck. Almost all of it only changes how things look (the main exception is X at the bank), and hidden controller buttons still work.
 
 ## What it does
 
@@ -48,6 +48,9 @@ A small addon for WoW Forever (Interface 16001) that cleans up the gamepad UI fo
 - The controller's combined bag shows only your items: no backpack button, bag slots or key ring button, and the window shrinks to fit.
 - While you hold a bag on the cursor, the bag slots come back so you can drop it on one.
 - Opening the bag or pressing LB / RB puts the cursor on items, never on a hidden button.
+
+**Bank** (`Bank.lua`)
+- While the bank is open, X moves the selected item from your bags to the bank, or back. Blizzard's X skips most items, such as crafting materials, and does nothing in the bank. In combat, X does what Blizzard set it to. The button hints under the bag don't change.
 
 **Player frame** (`PlayerFrame.lua`)
 - Hidden unless the mouse is over it, you're in combat, have a target, are casting, or your health or power isn't at rest (mana, energy or focus below full, rage above empty). Works for every class and druid form. When the game keeps your health or power numbers secret from addons, the game itself works out the transparency.
