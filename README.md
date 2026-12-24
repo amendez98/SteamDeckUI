@@ -30,7 +30,7 @@ A small addon for WoW Forever (Interface 16001) that cleans up the gamepad UI fo
 - The list slides right until its longest line is a small margin from the tracker's right edge. Quest item buttons keep the same margin.
 - In Edit Mode, the tracker's box starts at the first quest and leaves out the empty space above it.
 
-**Quest order** (`QuestOrder.lua`)
+**Quest order** (also `ObjectiveTracker.lua`)
 - Lists tracked quests lowest level first, also after a `/reload` and when you pick up a new quest. It re-tracks the quests to get that order, only out of combat and only when the order is wrong.
 
 **Quest options menu** (`QuestMenu.lua`)
