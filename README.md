@@ -19,7 +19,7 @@ A small addon for WoW Forever (Interface 16001) that cleans up the gamepad UI fo
 - No "Changed Channel" lines when you move to another zone. Messages about joining or leaving a channel still show.
 - Each message fades out after 30 seconds. They all come back while chat is selected with the controller or the mouse is over it.
 
-**Typing box** (`ChatTyping.lua`)
+**Typing box** (also `Chat.lua`)
 - Shows only its text, in the same font and size as the chat.
 - Opens in the top left corner of the screen, as close to the edges as chat in the bottom left corner, so the Steam keyboard doesn't cover it. It shows only while you type, and the chat messages stay where they are. Works from the keyboard and from the controller's radial menu. For that it sets the game's Chat Style to IM Style.
 - Enter opens it, and Enter closes it again, sending what you typed first. In combat the game doesn't let an addon close it, so use Escape or B there.
