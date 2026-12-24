@@ -14,7 +14,7 @@ local INFO = {
     { "Chat", "Text only. Messages fade after 30 seconds. Enter opens and closes the typing box at the top left." },
     { "Quests", "Lowest level first, without the section titles." },
     { "Tooltips", "Names in class colors. Set a key in Keybindings to turn item tooltips on or off." },
-    { "Bags", "Only your items, without the bag buttons." },
+    { "Bags", "Only your items, with a Clean Up Bags icon." },
     { "Bank", "X moves any item between your bags and the bank." },
     { "Player Frame", "Hidden until you need it." },
     { "Nameplates", "In a group, enemies that aren't on you are purple." },
