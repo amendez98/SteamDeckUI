@@ -16,6 +16,7 @@ local INFO = {
     { "Tooltips", "Names in class colors. Set a key in Keybindings to turn item tooltips on or off." },
     { "Bags", "Only your items, without the bag buttons." },
     { "Player Frame", "Hidden until you need it." },
+    { "Nameplates", "In a group, enemies that aren't on you are purple." },
 }
 
 local WIDTH, MARGIN = 340, 24
