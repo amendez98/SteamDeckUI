@@ -17,6 +17,7 @@ local INFO = {
     { "Bags", "Only your items, with a Clean Up Bags icon." },
     { "Bank", "X moves any item between your bags and the bank." },
     { "Player Frame", "Hidden until you need it." },
+    { "Attack Table", "Next to the character window: your chances against an enemy of your level." },
     { "Nameplates", "In a group, enemies that aren't on you are purple." },
 }
 

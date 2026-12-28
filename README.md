@@ -56,6 +56,10 @@ A small addon for WoW Forever (Interface 16001) that cleans up the gamepad UI fo
 **Player frame** (`PlayerFrame.lua`)
 - Hidden unless the mouse is over it, you're in combat, have a target, are casting, or your health or power isn't at rest (mana, energy or focus below full, rage above empty). Works for every class and druid form. When the game keeps your health or power numbers secret from addons, the game itself works out the transparency.
 
+**Attack table** (`AttackTable.lua`)
+- A small panel next to the character window's Character tab shows how your main hand's auto attacks turn out against an enemy of your own level, from the front: miss, dodge, parry, glance, crit and hit.
+- It reads your hit, expertise, weapon skill, crit, glancing chance and dual wielding from the game. Addons can't read an enemy's own miss, dodge and parry chances, so those start from Blizzard's tooltip numbers: 5% each, or 24% miss when you dual wield. In combat the game can hide your stats from addons; the panel then shows the numbers from just before.
+
 **Nameplates** (`Nameplates.lua`)
 - In a group, an enemy that's fighting but isn't on you has a purple health bar. That includes enemies on a party member that you haven't hit yet. It goes back to its normal color once it's on you.
 
