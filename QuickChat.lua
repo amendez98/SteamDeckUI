@@ -35,16 +35,16 @@ end
 
 ns.OnLogin("Quick chat radial", function()
     if not GamepadMainActionBarFrame then return end -- gamepad UI not loaded
-    local radial, keys = ns.CreateRadial({
+    local radial, button = ns.CreateRadial({
         name = "Quick Chat", macroIcon = "INV_Misc_Note_01",
         IsFilled = IsFilled, Fill = Fill, SetTooltip = SetTooltip,
     })
     radial:SetAttribute("useGroup", true)
     for i, message in ipairs(MESSAGES) do
         radial:SetAttribute("filled" .. i, true)
-        keys:SetAttribute("*type-spot" .. i, "macro")
-        keys:SetAttribute("*macrotext-spot" .. i, "/s " .. message[1])
-        keys:SetAttribute("*type-group" .. i, "macro")
-        keys:SetAttribute("*macrotext-group" .. i, "/p " .. message[1])
+        button:SetAttribute("*type-spot" .. i, "macro")
+        button:SetAttribute("*macrotext-spot" .. i, "/s " .. message[1])
+        button:SetAttribute("*type-group" .. i, "macro")
+        button:SetAttribute("*macrotext-group" .. i, "/p " .. message[1])
     end
 end)

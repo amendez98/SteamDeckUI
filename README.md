@@ -56,6 +56,7 @@ A small addon for WoW Forever (Interface 16001) that cleans up the gamepad UI fo
 **Consumables radial** (`Consumables.lua`)
 - A radial with 8 items, opened by a macro called Consumables that the addon makes for you.
 - To put an item on it, press Y on the item in your bag and pick "Add to Consumables", at the top of the menu (`ConsumablesMenu.lua`). The same option takes it off again. It shows for items you can use, but not for gear, and not in combat.
+- Press the macro's button twice, without aiming, to use the item you picked last. The button on the bar shows that item's icon, so you know what you'll get.
 - Saved for each character. When it's full, a new item takes the place of one you've run out of.
 
 **Quick chat radial** (`QuickChat.lua`)
@@ -63,7 +64,7 @@ A small addon for WoW Forever (Interface 16001) that cleans up the gamepad UI fo
 - The message you aim at shows above the radial before you let go. The messages are at the top of `QuickChat.lua`.
 
 **Both radials** (`Radial.lua`)
-- They look and work like Blizzard's aura and blessing one. Aim with the right stick and let go. A also uses the spot you aim at; B, pressing the stick, or the button again closes it.
+- They look and work like Blizzard's aura and blessing one. Aim with the right stick and let go. A also uses the spot you aim at; B or pressing the stick closes it, and so does the quick chat button again.
 - While one is open, the game's `GamePadStickAxisButtons` setting is on. Your own setting comes back when it closes.
 
 **Player frame** (`PlayerFrame.lua`)

@@ -1,19 +1,23 @@
 -- Steam Deck UI: consumables radial.
 -- A radial (Radial.lua) with 8 items, opened by the "Consumables" macro. You fill it
 -- from the bag: Y on an item, then "Add to Consumables" (ConsumablesMenu.lua). Each
--- character has its own.
+-- character has its own. Pressing the macro twice uses the item you picked last.
 
 local _, ns = ...
 
 -- The items. The spot an item gets never changes until you remove it.
 
 local items -- item ids by spot, saved per character
-local radial, keys
+local radial, button
 
 -- Tells the secure part what's in a spot. The game only allows that out of combat.
 local function SetSpot(index, item)
+    if radial:GetAttribute("last") == index and items[index] ~= item then
+        radial:SetAttribute("last", nil)
+        SteamDeckUICharDB.lastConsumable = nil
+    end
     items[index] = item
-    keys:SetAttribute("*item-spot" .. index, item and "item:" .. item)
+    button:SetAttribute("*item-spot" .. index, item and "item:" .. item)
     radial:SetAttribute("filled" .. index, item and true)
 end
 
@@ -26,6 +30,7 @@ end
 
 function ns.RemoveConsumable(item)
     SetSpot(ns.FindConsumable(item), nil)
+    radial.UpdateBarIcon()
 end
 
 -- Uses the first empty spot, or else one whose item you've run out of (the bank
@@ -40,6 +45,7 @@ function ns.AddConsumable(item)
     end
     if not free then return false end
     SetSpot(free, item)
+    radial.UpdateBarIcon()
     return true
 end
 
@@ -67,18 +73,33 @@ local function SetTooltip(tooltip, view, index)
     tooltip:SetItemByID(items[index])
 end
 
+local function OnPick(index)
+    SteamDeckUICharDB.lastConsumable = items[index]
+end
+
+local function GetLastIcon()
+    local index = radial:GetAttribute("last")
+    local item = index and items[index]
+    return item and C_Item.GetItemIconByID(item)
+end
+
 ns.OnLogin("Consumables radial", function()
     if not GamepadMainActionBarFrame then return end -- gamepad UI not loaded
     SteamDeckUICharDB = SteamDeckUICharDB or {}
     SteamDeckUICharDB.consumables = SteamDeckUICharDB.consumables or {}
     items = SteamDeckUICharDB.consumables
 
-    radial, keys = ns.CreateRadial({
+    radial, button = ns.CreateRadial({
         name = "Consumables", macroIcon = "INV_Potion_54",
         IsFilled = IsFilled, Fill = Fill, SetTooltip = SetTooltip,
+        OnPick = OnPick, GetLastIcon = GetLastIcon,
     })
     for i = 1, ns.RADIAL_SPOTS do
-        keys:SetAttribute("*type-spot" .. i, "item")
+        button:SetAttribute("*type-spot" .. i, "item")
         SetSpot(i, items[i])
     end
+    -- The item you picked last before you logged out.
+    local last = SteamDeckUICharDB.lastConsumable
+    radial:SetAttribute("last", last and ns.FindConsumable(last))
+    radial.UpdateBarIcon()
 end)

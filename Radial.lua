@@ -1,8 +1,9 @@
 -- Steam Deck UI: radials.
 -- What the consumables and quick chat radials share. A radial looks and works like
 -- Blizzard's aura and blessing one: press its button, aim with the right stick, let
--- go to use the spot. A also uses the spot you aim at. B, pressing the stick, or the
--- button again closes it.
+-- go to use the spot. A also uses the spot you aim at. B or pressing the stick closes
+-- it. So does the button again, except on a radial that remembers your last pick:
+-- there it uses that one, and the button on the bar shows its icon.
 --
 -- It opens from a macro that the addon makes by itself, so it can sit on the action
 -- bar.
@@ -41,7 +42,7 @@ local KEYS = {
 -- The game counts a held trigger as Shift or Ctrl.
 local MODIFIERS = { "", "SHIFT-", "CTRL-", "CTRL-SHIFT-" }
 
-local function OnShowSnippet(keysName)
+local function OnShowSnippet(buttonName)
     local lines = { [[
         held = newtable()
         spot = nil
@@ -53,7 +54,7 @@ local function OnShowSnippet(keysName)
     for key, press in pairs(KEYS) do
         for _, modifier in ipairs(MODIFIERS) do
             table.insert(lines, ('self:SetBindingClick(true, "%s", "%s", "%s")')
-                :format(modifier .. key, keysName, press))
+                :format(modifier .. key, buttonName, press))
         end
     end
     return table.concat(lines, "\n")
@@ -64,17 +65,19 @@ local ON_HIDE = [[
     spot = nil
 ]]
 
-local TOGGLE = [[
-    local radial, other = self:GetFrameRef("radial"), self:GetFrameRef("other")
-    if other then other:Hide() end
-    if radial:IsShown() then radial:Hide() else radial:Show() end
-]]
-
--- Runs on each key above, before the button's own click. Returning false stops the
--- click; returning "spot3" makes the button do what spot 3 is set to. A radial with
--- "useGroup" set returns "group3" instead while you're in a group.
+-- Runs on the macro's click ("LeftButton") and on each key above, before the button's
+-- own click. Returning false stops the click; returning "spot3" makes the button do
+-- what spot 3 is set to. A radial with "useGroup" set returns "group3" instead while
+-- you're in a group. One with "remembers" set keeps the spot you used in "last".
 local ON_KEY = [[
-    if not control:IsShown() then return false end
+    if not control:IsShown() then
+        if button == "LeftButton" and not down then
+            local other = control:GetFrameRef("other")
+            if other then other:Hide() end
+            control:Show()
+        end
+        return false
+    end
     if button == "CLOSE" then
         control:Hide()
         return false
@@ -85,7 +88,15 @@ local ON_KEY = [[
     local x, y, pushed = 0, 0, 0
     if stick then x, y, pushed = stick.x, stick.y, stick.len end
 
-    if button == "USE" then
+    if button == "LeftButton" then
+        if down then return false end
+        -- The macro again. Not aiming at anything: the last pick, if there is one.
+        if not control:GetAttribute("remembers") then
+            spot = nil
+        elseif not spot and (waiting or pushed < 0.5) then
+            spot = control:GetAttribute("last")
+        end
+    elseif button == "USE" then
         if down then return false end
         -- No stick keys: go by where the stick is.
         if not spot and not waiting and pushed >= 0.5 then
@@ -119,6 +130,10 @@ local ON_KEY = [[
     local chosen = spot
     control:Hide()
     if not chosen then return false end
+    if control:GetAttribute("remembers") then
+        control:SetAttribute("last", chosen)
+        control:CallMethod("Picked", chosen)
+    end
     local inGroup = control:GetAttribute("useGroup") and PlayerInGroup()
     return (inGroup and "group" or "spot") .. chosen
 ]]
@@ -131,7 +146,7 @@ local function RightStickIndex()
     return 2
 end
 
-local previous -- the radial made before this one
+local previousRadial -- the one made before this one
 
 local function CreateSecureParts(name)
     local globalName = "SteamDeckUI" .. name:gsub(" ", "")
@@ -139,28 +154,22 @@ local function CreateSecureParts(name)
     radial:Hide()
     radial:SetPoint("CENTER")
     radial:SetAttribute("stick", RightStickIndex())
-    radial:SetAttribute("_onshow", OnShowSnippet(globalName .. "Keys"))
+    radial:SetAttribute("_onshow", OnShowSnippet(globalName))
     radial:SetAttribute("_onhide", ON_HIDE)
 
-    -- What the macro clicks.
-    local opener = CreateFrame("Button", globalName, UIParent, "SecureHandlerClickTemplate")
-    opener:RegisterForClicks("AnyUp")
-    opener:SetFrameRef("radial", radial)
-    opener:SetAttribute("_onclick", TOGGLE)
-
     -- Opening one radial closes the other. There are only two.
-    if previous then
-        opener:SetFrameRef("other", previous.radial)
-        previous.opener:SetFrameRef("other", radial)
+    if previousRadial then
+        radial:SetFrameRef("other", previousRadial)
+        previousRadial:SetFrameRef("other", radial)
     end
-    previous = { radial = radial, opener = opener }
+    previousRadial = radial
 
-    -- What the controller's keys click while the radial is open.
-    local keys = CreateFrame("Button", globalName .. "Keys", UIParent, "SecureActionButtonTemplate")
-    keys:RegisterForClicks("AnyDown", "AnyUp")
-    keys:SetAttribute("useOnKeyDown", false)
-    radial:WrapScript(keys, "OnClick", ON_KEY)
-    return radial, keys, opener
+    -- What the macro clicks, and the controller's keys while the radial is open.
+    local button = CreateFrame("Button", globalName, UIParent, "SecureActionButtonTemplate")
+    button:RegisterForClicks("AnyDown", "AnyUp")
+    button:SetAttribute("useOnKeyDown", false)
+    radial:WrapScript(button, "OnClick", ON_KEY)
+    return radial, button
 end
 
 ---------------------------------------------------------------------------
@@ -230,17 +239,39 @@ local function CreateView(options)
     return view
 end
 
+local function HoldsMacro(button, macroName)
+    local action = button.action
+    return action and action > 0 and C_ActionBar.GetActionText(action) == macroName
+end
+
 -- The action bar button that holds the radial's macro, if it's on screen.
 local function FindBarButton(macroName)
     local found
     ActionBarButtonEventsFrame:ForEachFrame(function(button)
-        local action = button.action
-        if not found and action and action > 0 and button:IsVisible()
-            and C_ActionBar.GetActionText(action) == macroName then
+        if not found and button:IsVisible() and HoldsMacro(button, macroName) then
             found = button
         end
     end)
     return found
+end
+
+-- Keeps the last pick's icon on the bar buttons that hold the radial's macro. The game
+-- doesn't let addons change a macro's icon in combat, so this only changes the picture
+-- on the button, right after Blizzard sets it. Returns a function that updates it.
+local function ShowLastPick(options)
+    local updating = false
+    local function Update(button)
+        if updating or not HoldsMacro(button, options.name) then return end
+        updating = true
+        button.icon:SetTexture(options.GetLastIcon() or C_ActionBar.GetActionTexture(button.action))
+        updating = false
+    end
+    ActionBarButtonEventsFrame:ForEachFrame(function(button)
+        hooksecurefunc(button.icon, "SetTexture", function() Update(button) end)
+    end)
+    return function()
+        ActionBarButtonEventsFrame:ForEachFrame(Update)
+    end
 end
 
 -- The spot the stick points at, or nil near the middle.
@@ -392,13 +423,13 @@ end
 
 ---------------------------------------------------------------------------
 
-local function MakeMacro(name, icon, openerName)
+local function MakeMacro(name, icon, buttonName)
     if InCombatLockdown() or GetMacroIndexByName(name) ~= 0 then return end
     if GetNumMacros() >= Constants.MacroConsts.MAX_ACCOUNT_MACROS then
         print(("|cff66ccffSteam Deck UI:|r no room for the %s macro. Delete a general macro, then /reload."):format(name))
         return
     end
-    CreateMacro(name, icon, "/click " .. openerName)
+    CreateMacro(name, icon, "/click " .. buttonName)
 end
 
 local openRadial -- the one on screen
@@ -408,14 +439,25 @@ local openRadial -- the one on screen
 --   IsFilled(index): true if there's something in that spot
 --   Fill(frame, index): sets the spot's icon, and its count and cooldown if any
 --   SetTooltip(tooltip, view, index): fills in the tooltip while you aim at the spot
+--   OnPick(index), GetLastIcon(): only for a radial that remembers your last pick
 -- Returns the secure frame, which needs "filled1" to "filled8" set for the spots that
--- can be used, and the button whose "spot1" to "spot8" clicks say what they do.
+-- can be used, and the button whose "spot1" to "spot8" clicks say what they do. One
+-- that remembers also has "last", the spot, and UpdateBarIcon() for when it changes.
 function ns.CreateRadial(options)
-    local radial, keys, opener = CreateSecureParts(options.name)
+    local radial, button = CreateSecureParts(options.name)
     local view = CreateView(options)
     local watch = HoldCamera(view, radial)
 
     function radial:Highlight(index) Highlight(view, index) end
+
+    if options.OnPick then
+        radial:SetAttribute("remembers", true)
+        radial.UpdateBarIcon = ShowLastPick(options)
+        function radial:Picked(index)
+            options.OnPick(index)
+            self.UpdateBarIcon()
+        end
+    end
 
     radial:HookScript("OnShow", function()
         openRadial = radial
@@ -435,8 +477,8 @@ function ns.CreateRadial(options)
     end)
 
     -- The game may still be loading your macros right at login.
-    C_Timer.After(5, function() MakeMacro(options.name, options.macroIcon, opener:GetName()) end)
-    return radial, keys
+    C_Timer.After(5, function() MakeMacro(options.name, options.macroIcon, button:GetName()) end)
+    return radial, button
 end
 
 -- Before any radial is made: undo what a crash may have left on.
