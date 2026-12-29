@@ -53,9 +53,10 @@ A small addon for WoW Forever (Interface 16001) that cleans up the gamepad UI fo
 **Bank** (`Bank.lua`)
 - While the bank is open, X moves the selected item from your bags to the bank, or back. Blizzard's X skips most items, such as crafting materials, and does nothing in the bank. In combat, X does what Blizzard set it to. The button hints under the bag don't change.
 
-**Consumables radial** (`Consumables.lua`, being tested)
+**Consumables radial** (`Consumables.lua`)
 - A radial like Blizzard's aura and blessing one, opened by a macro called Consumables that the addon makes for you. Aim with the right stick and let go. A also uses the spot you aim at; B, pressing the stick, or the button again closes it.
-- For now its 8 spots only print a line in chat.
+- To put an item on it, press Y on the item in your bag and pick "Add to Consumables", at the top of the menu (`ConsumablesMenu.lua`). The same option takes it off again. It shows for items you can use, but not for gear, and not in combat.
+- It holds 8 items, saved for each character. When it's full, a new item takes the place of one you've run out of.
 - While it's open, the game's `GamePadStickAxisButtons` setting is on. Your own setting comes back when it closes.
 
 **Player frame** (`PlayerFrame.lua`)

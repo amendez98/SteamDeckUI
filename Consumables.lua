@@ -4,7 +4,8 @@
 -- you aim at. B, pressing the stick, or the button again closes it.
 --
 -- It opens from a macro called "Consumables", which the addon makes by itself, so
--- it can sit on the action bar. For now each spot only prints a line in chat.
+-- it can sit on the action bar. You fill it from the bag: Y on an item, then "Add to
+-- Consumables" (ConsumablesMenu.lua). Each character has its own.
 --
 -- In combat the game lets an addon use things only through its "secure" code: the
 -- snippets in [[ ]] below. They choose the spot, and the rest only draws it. They
@@ -17,22 +18,14 @@ local _, ns = ...
 local MACRO_NAME = "Consumables"
 local STICK_KEYS = "GamePadStickAxisButtons"
 
--- Clockwise from the top, like Blizzard's. The icons are only stand-ins.
-local SPOTS = {
-    { name = "Up", icon = "INV_Potion_54" },
-    { name = "Up right", icon = "INV_Potion_76" },
-    { name = "Right", icon = "INV_Misc_Food_15" },
-    { name = "Down right", icon = "INV_Drink_07" },
-    { name = "Down", icon = "INV_Misc_Bandage_12" },
-    { name = "Down left", icon = "INV_Stone_04" },
-    { name = "Left", icon = "INV_Scroll_03" },
-    { name = "Up left", icon = "INV_Potion_03" },
-}
+local SPOTS = 8 -- clockwise from the top, like Blizzard's
 
 -- From Blizzard's FlyoutRadial.lua: round for a round button, square for a square one.
 local STYLES = {
-    Circle = { art = "gamepad-flyout-circular-", straightArrow = 38, diagonalArrow = 38 },
-    Square = { art = "gamepad-flyout-square-", straightArrow = 40, diagonalArrow = 36 },
+    Circle = { art = "gamepad-flyout-circular-", straightArrow = 38, diagonalArrow = 38,
+        swipe = "Interface\\CharacterFrame\\TempPortraitAlphaMask" },
+    Square = { art = "gamepad-flyout-square-", straightArrow = 40, diagonalArrow = 36,
+        swipe = "Interface\\Buttons\\WHITE8X8" },
 }
 local ICON_SIZE = 36
 local RADIUS = 60
@@ -95,6 +88,7 @@ local ON_KEY = [[
         -- No stick keys: go by where the stick is.
         if not spot and not waiting and pushed >= 0.5 then
             spot = math.floor(((math.deg(math.atan2(x, y)) + 22.5) % 360) / 45) + 1
+            if not control:GetAttribute("item" .. spot) then spot = nil end
         end
     else
         held[button] = down or nil
@@ -111,8 +105,13 @@ local ON_KEY = [[
         if aiming and (down or pushed >= 0.8) then
             spot = math.floor(((math.deg(math.atan2(kx, ky)) + 22.5) % 360) / 45) + 1
             control:CallMethod("Highlight", spot)
+            if not control:GetAttribute("item" .. spot) then spot = nil end
         end
         if down or aiming and pushed >= 0.3 then return false end
+        if not spot then -- let go on an empty spot: stays open, like Blizzard's
+            control:CallMethod("Highlight")
+            return false
+        end
     end
 
     local chosen = spot
@@ -146,12 +145,50 @@ local function CreateSecureParts()
     local keys = CreateFrame("Button", "SteamDeckUIConsumablesKeys", UIParent, "SecureActionButtonTemplate")
     keys:RegisterForClicks("AnyDown", "AnyUp")
     keys:SetAttribute("useOnKeyDown", false)
-    for i in ipairs(SPOTS) do
-        keys:SetAttribute("*type-spot" .. i, "macro")
-        keys:SetAttribute("*macrotext-spot" .. i, "/sdconsumable " .. i)
+    for i = 1, SPOTS do
+        keys:SetAttribute("*type-spot" .. i, "item")
     end
     radial:WrapScript(keys, "OnClick", ON_KEY)
-    return radial
+    return radial, keys
+end
+
+---------------------------------------------------------------------------
+-- The items. The spot an item gets never changes until you remove it.
+
+local items -- item ids by spot, saved per character
+local radial, keys
+
+-- Tells the secure part what's in a spot. The game only allows that out of combat.
+local function SetSpot(index, item)
+    items[index] = item
+    keys:SetAttribute("*item-spot" .. index, item and "item:" .. item)
+    radial:SetAttribute("item" .. index, item)
+end
+
+-- The spot an item is in, if any.
+function ns.FindConsumable(item)
+    for i = 1, SPOTS do
+        if items[i] == item then return i end
+    end
+end
+
+function ns.RemoveConsumable(item)
+    SetSpot(ns.FindConsumable(item), nil)
+end
+
+-- Uses the first empty spot, or else one whose item you've run out of (the bank
+-- counts too). Returns false if there's neither.
+function ns.AddConsumable(item)
+    local free
+    for i = SPOTS, 1, -1 do
+        if not items[i] then free = i end
+    end
+    for i = 1, SPOTS do
+        free = free or C_Item.GetItemCount(items[i], true) == 0 and i or nil
+    end
+    if not free then return false end
+    SetSpot(free, item)
+    return true
 end
 
 ---------------------------------------------------------------------------
@@ -196,11 +233,14 @@ local function CreateView()
     view.middle:SetPoint("CENTER")
 
     view.spots = {}
-    for i, spot in ipairs(SPOTS) do
+    for i = 1, SPOTS do
         local frame = CreateIcon(view)
         local x, y = SpotPosition(i, RADIUS)
         frame:SetPoint("CENTER", x, y)
-        frame.icon:SetTexture("Interface\\Icons\\" .. spot.icon)
+        frame.count = frame:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
+        frame.count:SetPoint("BOTTOMRIGHT", -2, 2)
+        frame.cooldown = CreateFrame("Cooldown", nil, frame, "CooldownFrameTemplate")
+        frame.cooldown:SetAllPoints(frame.icon)
         frame.highlight = frame:CreateTexture(nil, "ARTWORK")
         frame.highlight:SetPoint("CENTER")
         frame.highlight:Hide()
@@ -236,19 +276,19 @@ local function SpotAt(x, y)
     return math.floor(((math.deg(math.atan2(x, y)) + 22.5) % 360) / 45) + 1
 end
 
--- Lights up a spot, or none.
+-- Lights up a spot, or none. An empty one only gets the pointer, in grey.
 local function Highlight(view, index)
     if view.selected == index then return end
     view.selected = index
+    local item = index and items[index]
     for i, frame in ipairs(view.spots) do
-        frame.highlight:SetShown(i == index)
+        frame.highlight:SetShown(item ~= nil and i == index)
     end
-    view.arrow:SetShown(index ~= nil)
+    view.arrow:SetShown(item ~= nil)
     view.pointer:SetShown(index ~= nil)
-    if not index then
-        GameTooltip:Hide()
-        return
-    end
+    view.pointer:SetDesaturated(item == nil)
+    if not item then GameTooltip:Hide() end
+    if not index then return end
 
     local straight = index % 2 == 1
     local x, y, angle = SpotPosition(index, straight and view.style.straightArrow or view.style.diagonalArrow)
@@ -256,9 +296,30 @@ local function Highlight(view, index)
     view.arrow:SetPoint("CENTER", x, y)
     view.arrow.texture:SetRotation(math.pi / 2 - angle)
     view.pointer:SetRotation(math.pi - angle)
-    GameTooltip_SetDefaultAnchor(GameTooltip, view)
-    GameTooltip:SetText(("Spot %d (%s)"):format(index, SPOTS[index].name))
-    GameTooltip:Show()
+    if item then
+        GameTooltip_SetDefaultAnchor(GameTooltip, view)
+        GameTooltip:SetItemByID(item)
+        GameTooltip:Show()
+    end
+end
+
+-- Shows an item in a spot with its count and cooldown, or an empty square.
+local function FillSpot(frame, style, item)
+    frame.border:SetAtlas(style.art .. (item and "slot-normal" or "slot-backdrop"), true)
+    frame.icon:SetShown(item ~= nil)
+    frame.cooldown:Clear()
+    frame.count:SetText("")
+    if not item then return end
+
+    local count = C_Item.GetItemCount(item, false, true)
+    frame.icon:SetTexture(C_Item.GetItemIconByID(item))
+    frame.icon:SetDesaturated(count == 0)
+    if count > 1 or (C_Item.GetItemMaxStackSizeByID(item) or 1) > 1 then
+        frame.count:SetText(count)
+    end
+    frame.cooldown:SetSwipeTexture(style.swipe, 0, 0, 0, 0.8)
+    local start, duration = C_Item.GetItemCooldown(item)
+    frame.cooldown:SetCooldown(start, duration)
 end
 
 -- Dresses the radial like the button it opens from, and centers it there.
@@ -267,8 +328,8 @@ local function Place(view)
     local style = STYLES[button and button.activeButtonShape] or STYLES.Circle
     view.style = style
     view.background:SetAtlas(style.art .. "base", true)
-    for _, frame in ipairs(view.spots) do
-        frame.border:SetAtlas(style.art .. "slot-normal", true)
+    for i, frame in ipairs(view.spots) do
+        FillSpot(frame, style, items[i])
         frame.mask:SetAtlas(style.art .. "slot-mask", true)
         frame.highlight:SetAtlas(style.art .. "slot-over-border", true)
     end
@@ -308,7 +369,7 @@ local function CreateStickFrame(strata, passesOn)
     return frame
 end
 
-local function HoldCamera(radial, view)
+local function HoldCamera(view)
     local watch = CreateStickFrame("BACKGROUND", true)
     local wall = CreateStickFrame("TOOLTIP", false)
     local leftMoved, wallAfterMovement
@@ -381,18 +442,16 @@ ns.OnLogin("Consumables radial", function()
     SteamDeckUIDB = SteamDeckUIDB or {}
     SetStickKeys(false)
 
-    SLASH_STEAMDECKUICONSUMABLE1 = "/sdconsumable"
-    SlashCmdList.STEAMDECKUICONSUMABLE = function(text)
-        local index = tonumber(text)
-        local spot = SPOTS[index]
-        if not spot then return end
-        print(("|cff66ccffConsumables:|r spot %d (%s) works%s.")
-            :format(index, spot.name, InCombatLockdown() and ", in combat" or ""))
+    radial, keys = CreateSecureParts()
+    SteamDeckUICharDB = SteamDeckUICharDB or {}
+    SteamDeckUICharDB.consumables = SteamDeckUICharDB.consumables or {}
+    items = SteamDeckUICharDB.consumables
+    for i = 1, SPOTS do
+        SetSpot(i, items[i])
     end
 
-    local radial = CreateSecureParts()
     local view = CreateView()
-    local watch = HoldCamera(radial, view)
+    local watch = HoldCamera(view)
 
     function radial:Highlight(index) Highlight(view, index) end
 
