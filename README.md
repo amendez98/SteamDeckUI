@@ -2,7 +2,7 @@
 
 # Steam Deck UI
 
-A small addon for WoW Forever (Interface 16001) that cleans up the gamepad UI for playing on a Steam Deck. Almost all of it only changes how things look (the exceptions are X at the bank, the Clean Up Bags icon and the consumables radial), and hidden controller buttons still work.
+A small addon for WoW Forever (Interface 16001) that cleans up the gamepad UI for playing on a Steam Deck. Almost all of it only changes how things look (the exceptions are X at the bank, the Clean Up Bags icon and the radials), and hidden controller buttons still work.
 
 ## What it does
 
@@ -54,10 +54,17 @@ A small addon for WoW Forever (Interface 16001) that cleans up the gamepad UI fo
 - While the bank is open, X moves the selected item from your bags to the bank, or back. Blizzard's X skips most items, such as crafting materials, and does nothing in the bank. In combat, X does what Blizzard set it to. The button hints under the bag don't change.
 
 **Consumables radial** (`Consumables.lua`)
-- A radial like Blizzard's aura and blessing one, opened by a macro called Consumables that the addon makes for you. Aim with the right stick and let go. A also uses the spot you aim at; B, pressing the stick, or the button again closes it.
+- A radial with 8 items, opened by a macro called Consumables that the addon makes for you.
 - To put an item on it, press Y on the item in your bag and pick "Add to Consumables", at the top of the menu (`ConsumablesMenu.lua`). The same option takes it off again. It shows for items you can use, but not for gear, and not in combat.
-- It holds 8 items, saved for each character. When it's full, a new item takes the place of one you've run out of.
-- While it's open, the game's `GamePadStickAxisButtons` setting is on. Your own setting comes back when it closes.
+- Saved for each character. When it's full, a new item takes the place of one you've run out of.
+
+**Quick chat radial** (`QuickChat.lua`)
+- A radial with 8 things to say, opened by a macro called Quick Chat that the addon makes for you. They go to party chat in a group, and to say otherwise.
+- The message you aim at shows above the radial before you let go. The messages are at the top of `QuickChat.lua`.
+
+**Both radials** (`Radial.lua`)
+- They look and work like Blizzard's aura and blessing one. Aim with the right stick and let go. A also uses the spot you aim at; B, pressing the stick, or the button again closes it.
+- While one is open, the game's `GamePadStickAxisButtons` setting is on. Your own setting comes back when it closes.
 
 **Player frame** (`PlayerFrame.lua`)
 - Hidden unless the mouse is over it, you're in combat, have a target, are casting, or your health or power isn't at rest (mana, energy or focus below full, rage above empty). Works for every class and druid form. When the game keeps your health or power numbers secret from addons, the game itself works out the transparency.
