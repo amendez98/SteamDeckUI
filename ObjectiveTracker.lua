@@ -12,13 +12,13 @@
 -- spot.
 --
 -- Order:
--- Lists tracked quests lowest level first.
+-- Lists tracked quests in the same order as the quest list next to the map.
 --
 -- The tracker shows quests in the order they were tracked, and the game sorts them
 -- its own way when you enter another area. It has no setting for that. Changing
 -- Blizzard's own sort could get the addon blocked, so instead the addon re-tracks
--- the quests: it stops tracking them, then tracks them again in an order that puts
--- the lowest level on top. The same quests stay tracked.
+-- the quests: it stops tracking them, then tracks them again in the map's
+-- order. The same quests stay tracked.
 --
 -- This only happens out of combat, and only when the order is wrong. If the
 -- game ever refuses the new order, a line in chat says so and it stops trying.
@@ -154,35 +154,25 @@ end)
 
 -- Quest order -----------------------------------------------------------------
 
--- A quest's level (the [4] in "[4] Milly Osworth"), or nil while the quest
--- log hasn't loaded it yet.
-local function QuestLevel(questID)
-    local logIndex = C_QuestLog.GetLogIndexForQuestID(questID)
-    local info = logIndex and C_QuestLog.GetInfo(logIndex)
-    return info and (info.level or info.difficultyLevel)
-end
-
--- The tracked quests, in the order the tracker shows them now. Returns nil
--- if any quest's level isn't known yet, so we don't sort on missing data.
+-- The tracked quests, in the order the tracker shows them now. "place" is where
+-- each one is in the quest log, which is the order the map's list uses. Returns
+-- nil if the quest log hasn't loaded them all yet, so we don't sort on missing data.
 local function TrackedQuests()
     local quests = {}
     for i = 1, C_QuestLog.GetNumQuestWatches() do
         local questID = C_QuestLog.GetQuestIDForQuestWatchIndex(i)
         if questID then
-            local level = QuestLevel(questID)
-            if not level then return nil end
-            table.insert(quests, { id = questID, level = level, position = i })
+            local place = C_QuestLog.GetLogIndexForQuestID(questID)
+            if not place then return nil end
+            table.insert(quests, { id = questID, place = place })
         end
     end
     return quests
 end
 
 -- The order we want, for table.sort.
-local function LowestLevelFirst(a, b)
-    if a.level ~= b.level then
-        return a.level < b.level
-    end
-    return a.position < b.position -- same level: keep their current order
+local function MapOrder(a, b)
+    return a.place < b.place
 end
 
 -- True if both lists hold the same quests in the same order.
@@ -208,14 +198,14 @@ local function SortQuests()
     local quests = TrackedQuests()
     if not quests then return end -- quest log still loading; a later event retries
     local sorted = CopyTable(quests)
-    table.sort(sorted, LowestLevelFirst)
+    table.sort(sorted, MapOrder)
     if SameOrder(quests, sorted) then return end
 
     for _, quest in ipairs(sorted) do
         C_QuestLog.RemoveQuestWatch(quest.id)
     end
     -- Forever puts each newly tracked quest at the top of the list, so track
-    -- them highest level first: the lowest level ends up on top.
+    -- them last to first: the map's first quest ends up on top.
     for i = #sorted, 1, -1 do
         C_QuestLog.AddQuestWatch(sorted[i].id)
     end
@@ -253,4 +243,10 @@ events:SetScript("OnEvent", function(_, event)
         afterCombat = false
     end
     QueueSort()
+end)
+
+-- The game sorts the quest log when you open the map or look at another zone on
+-- it, so follow that too.
+ns.OnLogin("Quest order", function()
+    hooksecurefunc("SortQuests", QueueSort)
 end)
