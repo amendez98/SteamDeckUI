@@ -82,6 +82,7 @@ function ns.BorrowKey(window, key, button, isNeeded)
     local watcher = CreateFrame("Frame", nil, window)
     local borrowed = false
 
+    -- Lets go of the key. The game doesn't allow that during combat.
     local function GiveBack()
         if borrowed and not InCombatLockdown() then
             ClearOverrideBindings(watcher)
@@ -109,10 +110,12 @@ end
 -- Each part runs on its own: if one fails (say a patch renamed something it
 -- uses), the others still run, and a line in chat names the part that failed.
 local setups = {}
+-- Adds a part: the name is only for that line in chat.
 function ns.OnLogin(name, fn)
     table.insert(setups, { name = name, fn = fn })
 end
 
+-- Runs them all, in the order of the files in the .toc.
 local loader = CreateFrame("Frame")
 loader:RegisterEvent("PLAYER_LOGIN")
 loader:SetScript("OnEvent", function()

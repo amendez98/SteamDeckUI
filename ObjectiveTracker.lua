@@ -14,18 +14,20 @@
 -- Order:
 -- Lists tracked quests lowest level first.
 --
--- The tracker shows quests in the order they were tracked. Changing Blizzard's
--- own sort could get the addon blocked, so instead the addon re-tracks the
--- quests: it stops tracking them, then tracks them again in an order that puts
+-- The tracker shows quests in the order they were tracked, and the game sorts them
+-- its own way when you enter another area. It has no setting for that. Changing
+-- Blizzard's own sort could get the addon blocked, so instead the addon re-tracks
+-- the quests: it stops tracking them, then tracks them again in an order that puts
 -- the lowest level on top. The same quests stay tracked.
 --
 -- This only happens out of combat, and only when the order is wrong. If the
--- game ever refuses the new order, a single line in chat says so.
+-- game ever refuses the new order, a line in chat says so and it stops trying.
 
 local _, ns = ...
 
 -- Titles ----------------------------------------------------------------------
 
+-- Hides one section's title.
 local function HideModuleHeader(_, module)
     ns.KeepInvisible(module.Header)
 end
@@ -42,6 +44,7 @@ local function FreeSpace(block, contents)
     local left = contents:GetLeft()
     local textEdge = contents:GetWidth() + (block.rightEdgeOffset or 0)
     local free = textEdge
+    -- Lowers "free" if this text comes closer to the edge than the ones before.
     local function Measure(text)
         local textLeft = text and text:GetLeft()
         if textLeft then
@@ -125,6 +128,7 @@ end
 
 -- Setup (at login) ------------------------------------------------------------
 
+-- Hides the titles, then follows Blizzard's layout for the slide and the Edit Mode box.
 ns.OnLogin("Objective tracker", function()
     local tracker = ObjectiveTrackerFrame
     if not tracker then return end
@@ -173,6 +177,7 @@ local function TrackedQuests()
     return quests
 end
 
+-- The order we want, for table.sort.
 local function LowestLevelFirst(a, b)
     if a.level ~= b.level then
         return a.level < b.level
@@ -189,10 +194,12 @@ local function SameOrder(a, b)
     return true
 end
 
-local afterCombat = false
-local warned = false
+local afterCombat = false -- a sort is waiting for combat to end
+local refused = false -- the game didn't take our order, so leave it be
 
+-- Puts the tracked quests in order, if they aren't yet.
 local function SortQuests()
+    if refused then return end
     if InCombatLockdown() then
         afterCombat = true
         return
@@ -213,10 +220,11 @@ local function SortQuests()
         C_QuestLog.AddQuestWatch(sorted[i].id)
     end
 
-    -- If the game didn't take the new order, say so once instead of looping.
+    -- Re-tracking makes the game report a change, which runs this again. So if it
+    -- didn't take the new order, stop here, or this would go on forever.
     local after = TrackedQuests()
-    if after and not SameOrder(after, sorted) and not warned then
-        warned = true
+    if after and not SameOrder(after, sorted) then
+        refused = true
         print("|cff66ccffSteam Deck UI:|r the game didn't accept the new quest order.")
     end
 end

@@ -68,7 +68,7 @@ A small addon for WoW Forever (Interface 16001) that cleans up the gamepad UI fo
 - While one is open, the game's `GamePadStickAxisButtons` setting is on. Your own setting comes back when it closes.
 
 **Player frame** (`PlayerFrame.lua`)
-- Hidden unless the mouse is over it, you're in combat, have a target, are casting, or your health or power isn't at rest (mana, energy or focus below full, rage above empty). Works for every class and druid form. When the game keeps your health or power numbers secret from addons, the game itself works out the transparency.
+- Hidden unless the mouse is over it, you're in combat, have a target, are casting, or your health or power isn't at rest (mana, energy or focus below full, rage above empty). Works for every class and druid form. The game keeps your health number secret from addons, so the game itself works out that part of the transparency.
 
 **Nameplates** (`Nameplates.lua`)
 - In a group, an enemy that's fighting but isn't on you has a purple health bar. That includes enemies on a party member that you haven't hit yet. It goes back to its normal color once it's on you.

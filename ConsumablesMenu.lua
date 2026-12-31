@@ -14,6 +14,7 @@ local option -- our button
 local item -- the item the menu is about
 local entry -- what Blizzard's menu needs to know who is asking it to close
 
+-- Adds or removes the item, then closes the menu.
 local function OnClick()
     PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
     if InCombatLockdown() then -- a fight began while the menu was open
@@ -57,6 +58,7 @@ local function FindEntries(menu)
     return entries, first
 end
 
+-- Runs whenever any Blizzard menu opens; only the Y menu of a bag item gets the option.
 local function OnMenuOpened(_, tag)
     -- The radial can't change in combat, so there's no option then.
     if tag ~= "MORE_CONTEXT_ACTIONS" or InCombatLockdown() then return end
@@ -94,6 +96,7 @@ local function OnMenuOpened(_, tag)
     SmartNavigation:SetTargetButtonForFrame(menu, option)
 end
 
+-- Makes the option once and waits for menus to open.
 ns.OnLogin("Consumables menu option", function()
     if not GamepadMainActionBarFrame then return end -- gamepad UI not loaded
     CreateOption()

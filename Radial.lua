@@ -16,6 +16,7 @@
 
 local _, ns = ...
 
+-- The game's setting that turns stick directions into keys.
 local STICK_KEYS = "GamePadStickAxisButtons"
 
 local SPOTS = 8 -- clockwise from the top, like Blizzard's
@@ -29,11 +30,12 @@ local STYLES = {
         swipe = "Interface\\Buttons\\WHITE8X8" },
 }
 local ICON_SIZE = 36
-local RADIUS = 60
+local RADIUS = 60 -- from the middle of the radial to the middle of each icon
 
 ---------------------------------------------------------------------------
 -- Secure part: opening, choosing and using. Works in combat.
 
+-- The keys the radial takes over while it's open, and what the button calls them.
 local KEYS = {
     PADRSTICKUP = "UP", PADRSTICKDOWN = "DOWN",
     PADRSTICKLEFT = "LEFT", PADRSTICKRIGHT = "RIGHT",
@@ -42,6 +44,7 @@ local KEYS = {
 -- The game counts a held trigger as Shift or Ctrl.
 local MODIFIERS = { "", "SHIFT-", "CTRL-", "CTRL-SHIFT-" }
 
+-- Runs when the radial opens: forgets the last aim and takes over the keys.
 local function OnShowSnippet(buttonName)
     local lines = { [[
         held = newtable()
@@ -60,6 +63,7 @@ local function OnShowSnippet(buttonName)
     return table.concat(lines, "\n")
 end
 
+-- Runs when it closes: gives the keys back.
 local ON_HIDE = [[
     self:ClearBindings()
     spot = nil
@@ -148,6 +152,7 @@ end
 
 local previousRadial -- the one made before this one
 
+-- Makes the frame that opens and closes, and the button that does the work.
 local function CreateSecureParts(name)
     local globalName = "SteamDeckUI" .. name:gsub(" ", "")
     local radial = CreateFrame("Frame", globalName .. "Radial", UIParent, "SecureHandlerShowHideTemplate")
@@ -175,11 +180,13 @@ end
 ---------------------------------------------------------------------------
 -- The look, copied from Blizzard's FlyoutRadial.lua and .xml.
 
+-- Where a spot is, from the middle of the radial, and its angle.
 local function SpotPosition(index, radius)
     local angle = math.rad(45 * (index - 1))
     return math.floor(radius * math.sin(angle) + 0.5), math.floor(radius * math.cos(angle) + 0.5), angle
 end
 
+-- An icon with a border, cut to shape by the mask.
 local function CreateIcon(parent)
     local frame = CreateFrame("Frame", nil, parent)
     frame:SetSize(ICON_SIZE, ICON_SIZE)
@@ -194,6 +201,7 @@ local function CreateIcon(parent)
     return frame
 end
 
+-- Everything you see of a radial. Place() dresses it each time it opens.
 local function CreateView(options)
     local view = CreateFrame("Frame", nil, UIParent)
     view.options = options
@@ -239,6 +247,7 @@ local function CreateView(options)
     return view
 end
 
+-- True if this action bar button holds the macro with that name.
 local function HoldsMacro(button, macroName)
     local action = button.action
     return action and action > 0 and C_ActionBar.GetActionText(action) == macroName
@@ -260,6 +269,7 @@ end
 -- on the button, right after Blizzard sets it. Returns a function that updates it.
 local function ShowLastPick(options)
     local updating = false
+    -- Puts the last pick's icon on this button, or the macro's own if there's none.
     local function Update(button)
         if updating or not HoldsMacro(button, options.name) then return end
         updating = true
@@ -355,6 +365,7 @@ end
 -- is allowed in combat, changing what it lets through isn't. How this works was
 -- learned from Forever Controller Tweaks (MIT license) by HouseLegend.
 
+-- An invisible frame that hears the sticks, and passes them on to the game or not.
 local function CreateStickFrame(strata, passesOn)
     local frame = CreateFrame("Frame", nil, UIParent)
     frame:Hide()
@@ -364,6 +375,7 @@ local function CreateStickFrame(strata, passesOn)
     return frame
 end
 
+-- Makes the two frames. Show and hide the one it returns with the radial.
 local function HoldCamera(view, radial)
     local watch = CreateStickFrame("BACKGROUND", true)
     local wall = CreateStickFrame("TOOLTIP", false)
@@ -423,6 +435,7 @@ end
 
 ---------------------------------------------------------------------------
 
+-- Makes the general macro that opens the radial, unless you have one with that name.
 local function MakeMacro(name, icon, buttonName)
     if InCombatLockdown() or GetMacroIndexByName(name) ~= 0 then return end
     if GetNumMacros() >= Constants.MacroConsts.MAX_ACCOUNT_MACROS then
@@ -448,6 +461,7 @@ function ns.CreateRadial(options)
     local view = CreateView(options)
     local watch = HoldCamera(view, radial)
 
+    -- The secure part calls this and Picked (control:CallMethod).
     function radial:Highlight(index) Highlight(view, index) end
 
     if options.OnPick then

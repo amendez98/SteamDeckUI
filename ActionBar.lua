@@ -22,9 +22,10 @@ local HIDDEN_PARTS = {
 -- Blizzard's Scaling grows the bar from 208 to 266 wide (buttons 32 -> 40).
 local BIG_SCALE = 266 / 208
 
+-- True while ApplyScale sets the size itself, so its own hook below ignores that.
 local applying = false
 
--- The game can refuse to resize the bar during combat, so leave it alone then.
+-- Sets the bar's size. Runs at login and whenever Blizzard sets it again. The game can refuse to resize the bar during combat, so leave it alone then.
 local function ApplyScale(bar)
     if applying then return end
     if InCombatLockdown() and bar:IsProtected() then return end
@@ -47,6 +48,7 @@ ns.OnLogin("Macro names", function()
     end)
 end)
 
+-- Hides the parts and sets the size. Does nothing while the gamepad UI isn't loaded.
 ns.OnLogin("Action bar", function()
     local bar = GamepadMainActionBarFrame
     if not (bar and bar.PageUnit) then return end -- gamepad UI not loaded

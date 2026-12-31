@@ -106,6 +106,7 @@ function SteamDeckUI_ToggleItemTooltips()
     UIErrorsFrame:AddMessage("Item Tooltips " .. state, YELLOW_FONT_COLOR:GetRGB())
 end
 
+-- Follows the tooltip, so the key knows what's in it.
 ns.OnLogin("Item tooltip key", function()
     SteamDeckUIDB = SteamDeckUIDB or {} -- saved by the game between sessions
     GameTooltip:HookScript("OnTooltipCleared", OnCleared)
@@ -116,6 +117,7 @@ end)
 
 -- Setup -----------------------------------------------------------------------
 
+-- The health bar, the right click line and the class colors.
 ns.OnLogin("Tooltip", function()
     ns.KeepInvisible(GameTooltip.StatusBar) -- the health bar
     hooksecurefunc("UnitFrame_UpdateTooltip", WithoutRightClickHint)

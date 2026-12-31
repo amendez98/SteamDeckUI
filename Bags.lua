@@ -14,14 +14,16 @@ local _, ns = ...
 
 local ROW_GAP = 5 -- Blizzard's space between rows of items
 
-local holdingBag = false
+local holdingBag = false -- a bag is on the cursor, so the bag buttons are back
 local seenButtons = {} -- bag button -> true, for each one we've seen
-local cleanUpButton
+local cleanUpButton -- our Clean Up Bags icon, made at login
 
+-- The controller's bag. With mouse and keyboard, this file changes nothing.
 local function UsingControllerBag()
     return InputUtil.IsGamepadUIEnabled() and GamepadBagBar ~= nil
 end
 
+-- True if the item on the cursor is a bag or a quiver.
 local function IsHoldingBag()
     local cursorType, itemID = GetCursorInfo()
     if cursorType ~= "item" then return false end
@@ -29,6 +31,7 @@ local function IsHoldingBag()
     return classID == Enum.ItemClass.Container or classID == Enum.ItemClass.Quiver
 end
 
+-- Runs whenever Blizzard shows a bag button, and hides it again.
 local function KeepHidden(button)
     if not holdingBag and not (button:IsProtected() and InCombatLockdown()) then
         button:Hide()
@@ -51,6 +54,7 @@ local function BagButtons()
     return buttons
 end
 
+-- Blizzard lets you fold a bag away in the grid; its items then stay out of it.
 local function IsCollapsed(bag)
     local button = GamepadBagBar:GetBagButton(bag)
     return button and button.isCollapsed == true
@@ -58,7 +62,8 @@ end
 
 -- Blizzard's own order (its sort function is private, so this copies it):
 -- the window fills from the bottom right, last bag first, with each bag's
--- button after its items. The key ring counts as the last bag.
+-- button after its items. The key ring counts as the last bag. Slots the game
+-- keeps locked until you secure your account go last, at the top of the window.
 local function SortBag(button)
     local bag = button:GetBagID()
     if bag == KEYRING_CONTAINER then
@@ -68,7 +73,7 @@ local function SortBag(button)
 end
 
 local function BlizzardOrder(a, b)
-    if IsAccountSecured and not IsAccountSecured() and a.IsExtended and b.IsExtended then
+    if a.IsExtended and b.IsExtended then -- bag buttons may not have it
         local extendedA, extendedB = a:IsExtended(), b:IsExtended()
         if extendedA ~= extendedB then
             return not extendedA
@@ -147,6 +152,7 @@ local function FirstItem(frame, bag)
     return first
 end
 
+-- The bag after this one (step 1) or before it (step -1), going round at the ends.
 local function NextBag(bag, step)
     bag = bag + step
     if bag > ENDING_BAG_INDEX then return STARTING_BAG_INDEX end
@@ -164,11 +170,13 @@ local function SkipHiddenButtons(nav)
     if not (button and button.GetBagID and frame:IsShown()) then return end
 
     local bag = button:GetBagID()
-    if not (seenButtons[button] and not button:IsShown()) then
-        if not seenButtons[button] then lastBag = bag end
+    if not seenButtons[button] then -- an item
+        lastBag = bag
         return
     end
+    if button:IsShown() then return end -- you're holding a bag
 
+    -- Which way you were going, also from the last bag round to the first.
     local step = bag < lastBag and -1 or 1
     if lastBag == ENDING_BAG_INDEX and bag == STARTING_BAG_INDEX then step = 1 end
     if lastBag == STARTING_BAG_INDEX and bag == ENDING_BAG_INDEX then step = -1 end
@@ -192,6 +200,7 @@ local function CreateCleanUpButton(frame)
     local button = CreateFrame("Button", "SteamDeckUICleanUpBags", frame)
     button:SetHeight(26)
 
+    -- One of Blizzard's pictures for this button: normal or pressed.
     local function Icon(atlas)
         local icon = button:CreateTexture(nil, "ARTWORK")
         icon:SetAtlas(atlas)
@@ -232,6 +241,7 @@ end
 
 -- Setup -----------------------------------------------------------------------
 
+-- Makes the icon, and follows Blizzard's layout, the cursor and the controller.
 ns.OnLogin("Bags", function()
     local frame = ContainerFrameCombinedBags
     cleanUpButton = CreateCleanUpButton(frame)

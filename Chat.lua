@@ -39,7 +39,7 @@ local chatSelected = {}
 -- for that (the open tab is brighter). Blizzard fades tabs with SetAlpha at its
 -- own pace, so this runs again after each of those.
 local hovered = {} -- tab -> true while the mouse is over it
-local applying = false
+local applying = false -- true while UpdateTab sets it, so its own hook ignores that
 local function UpdateTab(tab)
     if applying then return end
     local alpha = 0
@@ -51,6 +51,7 @@ local function UpdateTab(tab)
     applying = false
 end
 
+-- Hides the Combat Log tab for good, and makes any other tab follow the mouse.
 local function SetupTab(chatFrame, tab)
     if IsCombatLog(chatFrame) then
         ns.KeepInvisible(tab)
@@ -72,10 +73,12 @@ end
 -- one ("Send", "Chat Channels", ...) and so does the tab dock.
 local watchedFooters = {}
 
+-- Hides a footer's legend, once it has one.
 local function HideLegend(footer)
     ns.KeepInvisible(footer.inputLegend)
 end
 
+-- Keeps the legend of a chat window or the tab dock hidden, also when it's made later.
 local function WatchFooter(owner)
     local footer = owner and owner.footer
     if footer and not watchedFooters[footer] then
@@ -85,23 +88,9 @@ local function WatchFooter(owner)
     end
 end
 
--- Chat windows can't be dragged past the screen edge while "clamped".
-local function KeepUnclamped(chatFrame, clamped)
-    if clamped then
-        chatFrame:SetClampedToScreen(false)
-    end
-end
-
 -- Message fading --------------------------------------------------------------
 
-local SHOW_SECONDS = 30
-
--- Blizzard's chat already fades old messages; this sets how long they stay.
-local function KeepShowTime(chatFrame, seconds)
-    if seconds ~= SHOW_SECONDS then
-        chatFrame:SetTimeVisible(SHOW_SECONDS)
-    end
-end
+local SHOW_SECONDS = 30 -- Blizzard's own is 120, and the game has no setting for it
 
 -- While the mouse is over the chat, every message shows. Afterwards each gets a
 -- fresh 30 seconds, as Blizzard does when the controller leaves the chat. While
@@ -182,6 +171,7 @@ end
 
 -- Chat window setup -----------------------------------------------------------
 
+-- Goes over the tab dock once, then over each chat window.
 ns.OnLogin("Chat", function()
     local dock = GENERAL_CHAT_DOCK
 
@@ -216,7 +206,6 @@ ns.OnLogin("Chat", function()
         -- Fade messages after 30 seconds; show them all on mouseover.
         chatFrame:SetFading(true)
         chatFrame:SetTimeVisible(SHOW_SECONDS)
-        hooksecurefunc(chatFrame, "SetTimeVisible", KeepShowTime)
         ns.WatchHover(function() return chatFrame:IsMouseOver() end, function(over)
             OnHoverChat(chatFrame, over)
         end)
@@ -225,8 +214,8 @@ ns.OnLogin("Chat", function()
         chatFrame:AddOnDisplayRefreshedCallback(ShortenChannelNames)
         ShortenChannelNames(chatFrame)
 
+        -- Lets Edit Mode drag the window past the screen edge.
         chatFrame:SetClampedToScreen(false)
-        hooksecurefunc(chatFrame, "SetClampedToScreen", KeepUnclamped)
     end)
 end)
 
@@ -246,8 +235,10 @@ end
 
 -- Font ------------------------------------------------------------------------
 
+-- The texts next to the typed one: "Say:", the "..." after it, the language and hints.
 local TEXT_PARTS = { "header", "headerSuffix", "languageHeader", "prompt", "NewcomerHint" }
 
+-- Gives the typing box the font and size of its chat window.
 local function MatchFont(editBox)
     local path, size, flags = editBox.chatFrame:GetFont()
     editBox:SetFont(path, size, flags or "")
@@ -256,6 +247,7 @@ local function MatchFont(editBox)
     end
 end
 
+-- The same for every chat window, for when you change the size in the chat menu.
 local function MatchAllFonts()
     ns.ForEachChatFrame(function(_, chatFrame)
         MatchFont(chatFrame.editBox)
@@ -342,8 +334,9 @@ local function IsChatFrame(frame)
     return false
 end
 
-local arrowHidden = false
+local arrowHidden = false -- by us
 
+-- Runs whenever the arrow moves or you select something else.
 local function UpdateArrow()
     local nav = SmartNavigation
     local onChat = nav:GetCurrentButtonContext() == "ButtonContext_FloatingChatFrameEditBox"
@@ -360,6 +353,7 @@ end
 
 -- Typing box setup ------------------------------------------------------------
 
+-- Sets up the typing box of each chat window, and the arrow.
 ns.OnLogin("Chat typing box", function()
     -- Classic chat style hides the box whenever it's not in use, so the
     -- controller's "open chat" finds nothing to type in.

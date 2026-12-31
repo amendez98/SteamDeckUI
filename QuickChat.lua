@@ -20,19 +20,23 @@ local MESSAGES = {
     { "No thanks", "Interface\\Icons\\Spell_ChargeNegative" },
 }
 
+-- What Radial.lua asks for. Is there a message in the spot?
 local function IsFilled(index)
     return MESSAGES[index] ~= nil
 end
 
+-- The message's icon.
 local function Fill(frame, index)
     frame.icon:SetTexture(MESSAGES[index][2])
 end
 
+-- The message itself, above the radial.
 local function SetTooltip(tooltip, view, index)
     tooltip:SetOwner(view, "ANCHOR_TOP")
     tooltip:SetText(MESSAGES[index][1], 1, 1, 1)
 end
 
+-- Each spot gets two macros: "spot" for say, and "group" for party chat.
 ns.OnLogin("Quick chat radial", function()
     if not GamepadMainActionBarFrame then return end -- gamepad UI not loaded
     local radial, button = ns.CreateRadial({

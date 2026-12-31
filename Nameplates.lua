@@ -1,15 +1,16 @@
 -- Steam Deck UI: nameplates.
 -- In a group, an enemy that's fighting but isn't on you has a purple health bar.
 --
--- The game has its own color for this, but it's an orange red that looks almost
--- the same as the plain red of an enemy that is on you.
+-- The game has its own color for this (Options > Nameplates > Aggro Display > Health
+-- Bar Color), but it's an orange red that looks almost the same as the plain red of
+-- an enemy that is on you. It also only means "lost" while the game sees you as a tank.
 --
 -- Only the color changes. Blizzard sets it again each time the enemy's threat or
 -- health changes, so once the enemy is back on you, its normal color returns.
 
 local _, ns = ...
 
-local LOST = CreateColor(0.7, 0.2, 1)
+local LOST = CreateColor(0.7, 0.2, 1) -- purple
 
 -- Who else an enemy can be on. In a raid, that's only your own group of five.
 local ALLIES = {
@@ -26,6 +27,7 @@ local function IsOn(ally, enemy)
     return status >= 2
 end
 
+-- True if the enemy is fighting your group but isn't on you.
 local function IsLost(enemy)
     local onPlayer = IsOn("player", enemy)
     if onPlayer ~= nil then
@@ -49,6 +51,7 @@ local function ColorLost(frame)
     end
 end
 
+-- Blizzard has one function that colors every health bar.
 ns.OnLogin("Nameplates", function()
     hooksecurefunc("CompactUnitFrame_UpdateHealthColor", ColorLost)
 end)

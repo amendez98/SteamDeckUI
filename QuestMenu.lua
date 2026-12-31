@@ -9,6 +9,7 @@
 
 local _, ns = ...
 
+-- Runs right after Blizzard opened the menu.
 local function KeepTopLeftOnly()
     local menu = Menu.GetManager():GetOpenMenu()
     if not menu or menu:GetNumPoints() < 2 then return end -- nothing to fix

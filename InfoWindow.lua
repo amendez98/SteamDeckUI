@@ -9,6 +9,7 @@
 
 local addonName = ...
 
+-- The summary: title and text of each part, from top to bottom.
 local INFO = {
     { "Action Bar", "Always full size, without the extra buttons and macro names." },
     { "Chat", "Text only. Messages fade after 30 seconds. Enter opens and closes the typing box at the top left." },
@@ -20,10 +21,13 @@ local INFO = {
     { "Nameplates", "In a group, enemies that aren't on you are purple." },
 }
 
-local WIDTH, MARGIN = 340, 24
+local WIDTH, MARGIN = 340, 24 -- of the window, and the space beside its text
 
+-- What the game calls its limits on addons during combat.
 local COMBAT = Enum.AddOnRestrictionType.Combat
 
+-- Adds a line of text under another one, or at the top of the window if there's none.
+-- Returns it, and how much height it took.
 local function AddText(frame, font, text, above, gap)
     local line = frame:CreateFontString(nil, "ARTWORK", font)
     line:SetWidth(WIDTH - 2 * MARGIN)
@@ -37,6 +41,7 @@ local function AddText(frame, font, text, above, gap)
     return line, gap + line:GetStringHeight()
 end
 
+-- Makes the window, the first time you open it.
 local function CreateWindow()
     local frame = CreateFrame("Frame", "SteamDeckUIWindow", UIParent, "DefaultPanelFlatTemplate")
     frame:Hide()

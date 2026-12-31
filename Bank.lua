@@ -8,11 +8,12 @@
 
 local _, ns = ...
 
--- Both do the same as Blizzard's right click on the item.
+-- From the bank to your bags, the same as Blizzard's right click on the item.
 local function MoveToBags(item)
     C_Container.UseContainerItem(item:GetBankTabID(), item:GetContainerSlotID())
 end
 
+-- From your bags to the bank tab type that's open, also like the right click.
 local function MoveToBank(item)
     local bag, slot = item:GetBagID(), item:GetID()
     local location = ItemLocation:CreateFromBagAndSlot(bag, slot)
@@ -25,6 +26,7 @@ local function MoveToBank(item)
     end
 end
 
+-- What X does: moves the item the controller is on, whichever side it's on.
 local function MoveSelected()
     if InCombatLockdown() or not BankFrame:IsVisible() or CursorHasItem() then return end
     local item = SmartNavigation:GetCurrentButton()
@@ -37,6 +39,7 @@ local function MoveSelected()
     end
 end
 
+-- Makes the button that X presses, and borrows X while the bank is open.
 ns.OnLogin("Bank", function()
     local button = CreateFrame("Button", "SteamDeckUIMoveItem", UIParent)
     button:RegisterForClicks("AnyDown")
