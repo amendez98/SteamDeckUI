@@ -8,7 +8,7 @@
 
 local _, ns = ...
 
--- Where the bag item the controller is on sits, if the auction house takes it.
+-- True if the controller is on a bag item that the auction house takes.
 local function SelectedForSale()
     if CursorHasItem() or not ns.HasController(ContainerFrameCombinedBags) then return end
     local item = SmartNavigation:GetCurrentButton()
@@ -16,27 +16,26 @@ local function SelectedForSale()
 
     local location = ItemLocation:CreateFromBagAndSlot(item:GetBagID(), item:GetID())
     -- false: no error message, this only asks.
-    if C_Item.DoesItemExist(location) and C_AuctionHouse.IsSellItemValid(location, false) then
-        return location
-    end
-end
-
--- What X does: the same as Blizzard's right click on the item. It switches to the
--- Sell tab too.
-local function SellSelected()
-    local location = SelectedForSale()
-    if location and AuctionHouseFrame:IsVisible() then
-        AuctionHouseFrame:SetPostItem(location)
-    end
+    return C_Item.DoesItemExist(location) and C_AuctionHouse.IsSellItemValid(location, false)
 end
 
 -- Makes the button that X presses, and borrows X while the auction house is open.
--- The game only loads the auction house the first time you open it.
+-- The button is Blizzard's secure kind, which right clicks the item for us. Putting
+-- the item in the window from our own code works too, but then the game stops the
+-- controller from moving onto the price list, and so also past it to the left.
 ns.OnLogin("Auction house", function()
+    local button = CreateFrame("Button", "SteamDeckUISellItem", UIParent, "SecureActionButtonTemplate")
+    button:RegisterForClicks("AnyDown")
+    button:SetAttribute("useOnKeyDown", true)
+    button:SetAttribute("type", "click")
+    -- Just before the click: which item to click, or none.
+    button:SetScript("PreClick", function(self)
+        if InCombatLockdown() then return end
+        self:SetAttribute("clickbutton", SelectedForSale() and SmartNavigation:GetCurrentButton() or nil)
+    end)
+
+    -- The game only loads the auction house the first time you open it.
     EventUtil.ContinueOnAddOnLoaded("Blizzard_AuctionHouseUI", function()
-        local button = CreateFrame("Button", "SteamDeckUISellItem", UIParent)
-        button:RegisterForClicks("AnyDown")
-        button:SetScript("OnClick", SellSelected)
-        ns.BorrowKey(AuctionHouseFrame, GAMEPAD_FACE_LEFT, button, SelectedForSale) -- X
+        ns.BorrowKey(AuctionHouseFrame, GAMEPAD_FACE_LEFT, button, SelectedForSale, "RightButton") -- X
     end)
 end)

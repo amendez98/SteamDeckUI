@@ -76,8 +76,10 @@ end
 -- button. At any other time, and in combat, the key does what Blizzard set it to.
 -- Blizzard's own list of key actions isn't touched, because changing it could get
 -- using items blocked.
-function ns.BorrowKey(window, key, button, isNeeded)
-    local ourAction = "CLICK " .. button:GetName() .. ":LeftButton"
+-- mouseButton is which mouse button the click counts as: left if you leave it out.
+function ns.BorrowKey(window, key, button, isNeeded, mouseButton)
+    mouseButton = mouseButton or "LeftButton"
+    local ourAction = "CLICK " .. button:GetName() .. ":" .. mouseButton
     -- Part of the window, so it only runs while the window is open.
     local watcher = CreateFrame("Frame", nil, window)
     local borrowed = false
@@ -97,7 +99,7 @@ function ns.BorrowKey(window, key, button, isNeeded)
         if not isNeeded() then
             GiveBack()
         elseif GetBindingAction(key, true) ~= ourAction then
-            SetOverrideBindingClick(watcher, true, key, button:GetName(), "LeftButton")
+            SetOverrideBindingClick(watcher, true, key, button:GetName(), mouseButton)
             borrowed = true
         end
     end)
