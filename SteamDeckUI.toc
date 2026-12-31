@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Steam Deck UI
 ## Notes: A cleaner gamepad UI for WoW Forever: trims the controller action bar, chat, quest tracker, tooltips, bags, player frame and nameplates.
-## Version: 0.9.34
+## Version: 0.9.35
 ## IconTexture: Interface\AddOns\SteamDeckUI\icon
 ## SavedVariables: SteamDeckUIDB
 ## SavedVariablesPerCharacter: SteamDeckUICharDB
@@ -16,6 +16,7 @@ QuestMenu.lua
 Tooltip.lua
 Bags.lua
 Bank.lua
+Auction.lua
 Radial.lua
 Consumables.lua
 ConsumablesMenu.lua

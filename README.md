@@ -2,7 +2,7 @@
 
 # Steam Deck UI
 
-A small addon for WoW Forever (Interface 16001) that cleans up the gamepad UI for playing on a Steam Deck. Almost all of it only changes how things look (the exceptions are X at the bank, the Clean Up Bags icon and the radials), and hidden controller buttons still work.
+A small addon for WoW Forever (Interface 16001) that cleans up the gamepad UI for playing on a Steam Deck. Almost all of it only changes how things look (the exceptions are X at the bank and the auction house, the Clean Up Bags icon and the radials), and hidden controller buttons still work.
 
 ## What it does
 
@@ -52,6 +52,9 @@ A small addon for WoW Forever (Interface 16001) that cleans up the gamepad UI fo
 
 **Bank** (`Bank.lua`)
 - While the bank is open, X moves the selected item from your bags to the bank, or back. Blizzard's X skips most items, such as crafting materials, and does nothing in the bank. In combat, X does what Blizzard set it to. The button hints under the bag don't change.
+
+**Auction house** (`Auction.lua`)
+- While the auction house is open, X on an item in your bags puts it in the sell window, also from the Buy tab. Blizzard's X skips most items, such as crafting materials. On items you can't sell there, and in combat, X does what Blizzard set it to. The button hints under the bag don't change.
 
 **Consumables radial** (`Consumables.lua`)
 - A radial with 8 items, opened by a macro called Consumables that the addon makes for you.
