@@ -72,6 +72,7 @@ local function SortBag(button)
     return bag
 end
 
+-- True if a goes before b, for table.sort.
 local function BlizzardOrder(a, b)
     if a.IsExtended and b.IsExtended then -- bag buttons may not have it
         local extendedA, extendedB = a:IsExtended(), b:IsExtended()
